@@ -30,7 +30,8 @@ from gobbo.core.voxel_traverse import (
     path_int_to_path_oct as _pad_path_int_to_path_oct,
 )
 
-logging.basicConfig(level=logging.INFO)
+# Library code must not configure the root logger; consumers control handlers.
+logger = logging.getLogger("gobbo")
 
 try:
     from pyproj import Transformer, Proj
@@ -42,7 +43,11 @@ try:
     HAS_DEPS = True
 except ImportError:
     HAS_DEPS = False
-    logging.warning("Dependencies not found; using pure Python fallbacks. Install from requirements.txt for precision/efficiency.")
+    logger.info(
+        "gobbo core is fully functional (exact voxel identity, STAMP, GHN). "
+        "Optional geospatial extras (UTM/MGRS conversion, LAS/GeoTIFF parsers) "
+        "are not installed; add them with: pip install \"gobbo[geospatial]\""
+    )
 
 class GobboError(Exception):
     pass
@@ -266,7 +271,7 @@ def gobbo_path(x, y, z, depth=10, error_threshold=None):
     """
     current_depth = _resolve_depth(depth, error_threshold)
     path_int = _encode_path_int_from_ecef_meters(x * 1000.0, y * 1000.0, z * 1000.0, current_depth)
-    logging.info("Generated path at depth {}.".format(current_depth))
+    logger.info("Generated path at depth {}.".format(current_depth))
     return path_int, current_depth
 
 
@@ -292,7 +297,7 @@ def gobbo_from_lla(lat, lon, alt=0, depth=10, error_threshold=None):
             "Coordinates out of Gobbo root bounds (must satisfy 0 <= g < root)."
         ) from exc
     path_int = _encode_path_int_from_gobbo_pm(gx_pm, gy_pm, gz_pm, current_depth)
-    logging.info("Generated path at depth {}.".format(current_depth))
+    logger.info("Generated path at depth {}.".format(current_depth))
     return path_int, current_depth
 
 
@@ -415,7 +420,7 @@ def gobbo_from_las(las_file, depth=10, error_threshold=None):
             except GobboError:
                 pass
         voxels = [{"path_int": p, "depth": d} for p, d in set_voxels]
-        logging.info("Parsed {} unique voxels from {} points.".format(len(voxels), len(las.points)))
+        logger.info("Parsed {} unique voxels from {} points.".format(len(voxels), len(las.points)))
         return voxels
     else:
         # Fallback
@@ -435,7 +440,7 @@ def gobbo_from_las(las_file, depth=10, error_threshold=None):
             for i in range(num_points):
                 point_data = f.read(point_record_length)
                 if len(point_data) != point_record_length:
-                    logging.warning("Unexpected end of file at point {}".format(i))
+                    logger.warning("Unexpected end of file at point {}".format(i))
                     break
                 try:
                     if point_format < 6:
@@ -450,10 +455,10 @@ def gobbo_from_las(las_file, depth=10, error_threshold=None):
                 except GobboError:
                     pass
                 except struct.error:
-                    logging.warning("Struct unpack error at point {}".format(i))
+                    logger.warning("Struct unpack error at point {}".format(i))
                     continue
         voxels = [{"path_int": p, "depth": d} for p, d in set_voxels]
-        logging.info("Parsed {} unique voxels from {} points.".format(len(voxels), num_points))
+        logger.info("Parsed {} unique voxels from {} points.".format(len(voxels), num_points))
         return voxels
 
 
@@ -515,10 +520,10 @@ def gobbo_from_geojson(geojson_file, depth=10, error_threshold=None, solid=False
                             except GobboError:
                                 pass
             elif solid:
-                logging.warning("Solid fill requires shapely; using boundary only.")
+                logger.warning("Solid fill requires shapely; using boundary only.")
 
     voxels = [{"path_int": p, "depth": d} for p, d in set_voxels]
-    logging.info("Parsed {} unique voxels from GeoJSON.".format(len(voxels)))
+    logger.info("Parsed {} unique voxels from GeoJSON.".format(len(voxels)))
     return voxels
 
 
@@ -537,7 +542,7 @@ def gobbo_from_srtm(file_path, depth=10, error_threshold=None):
                     lon, lat = src.xy(row, col)  # rasterio: xy(row, col) → (x, y) = (lon, lat) in WGS84
                     path, d = gobbo_from_lla(lat, lon, elev, depth, error_threshold)
                     voxels.append({"path_int": path, "depth": d})
-            logging.info("Parsed {} voxels from SRTM TIFF.".format(len(voxels)))
+            logger.info("Parsed {} voxels from SRTM TIFF.".format(len(voxels)))
             return voxels
     else:
         # Fallback for .hgt
@@ -569,7 +574,7 @@ def gobbo_from_srtm(file_path, depth=10, error_threshold=None):
                 lon = base_lon + col / (grid_size - 1.0)
                 path, d = gobbo_from_lla(lat, lon, elev, depth, error_threshold)
                 voxels.append({"path_int": path, "depth": d})
-        logging.info("Parsed {} voxels from SRTM .hgt file.".format(len(voxels)))
+        logger.info("Parsed {} voxels from SRTM .hgt file.".format(len(voxels)))
         return voxels
 
 

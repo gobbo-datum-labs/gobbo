@@ -15,6 +15,10 @@ _GOLDEN = _REPO_ROOT / "lib" / "__tests__" / "fixtures" / "segment-traverse-gold
 
 @pytest.fixture(scope="module")
 def golden_cases():
+    if not _GOLDEN.is_file():
+        # TS golden fixtures live in the private monorepo; standalone SDK
+        # checkouts skip this cross-implementation parity test.
+        pytest.skip(f"TS golden fixture not present outside the monorepo: {_GOLDEN}")
     data = json.loads(_GOLDEN.read_text(encoding="utf-8"))
     assert data.get("version") == 1
     return data["cases"]

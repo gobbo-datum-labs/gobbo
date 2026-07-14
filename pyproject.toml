@@ -4,15 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gobbo"
-version = "2.0.0"
+version = "2.0.1"
 description = "Gobbo 9D Voxel Datum and STAMP Technology — universal positioning (octree paths), pairwise STAMP / E-STAMP helpers, and optional HTTP client for Secure Envelope APIs. Copyright Gobbo Datum Labs; inventor: Adam Gobbo."
 readme = "README.md"
 requires-python = ">=3.8"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
+# Names without email render in the PyPI "Author" field (GDL first);
+# the maintainer entry carries the contact address.
 authors = [
+  { name = "Gobbo Datum Labs" },
+  { name = "Adam Gobbo (inventor)" },
+]
+maintainers = [
   { name = "Gobbo Datum Labs", email = "support@gobbodatumlabs.com" },
-  { name = "Adam Gobbo" },
 ]
 classifiers = [
   "Programming Language :: Python :: 3",

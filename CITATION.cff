@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/gobbo-datum-labs/gobbo"
 url: "https://github.com/gobbo-datum-labs/gobbo"
 license: "Apache-2.0"
-version: "2.0.0"
+version: "2.0.1"
 date-released: "2026-07-14"
 keywords:
   - gobbo

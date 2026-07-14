@@ -8,7 +8,7 @@ Copyright 2026 Gobbo Datum Labs. Inventor / original technical authorship: Adam 
 Licensed under Apache-2.0; see LICENSE, NOTICE, and ATTRIBUTION.md in the package root.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 
 from gobbo.core.gobbo import (
     GobboError,

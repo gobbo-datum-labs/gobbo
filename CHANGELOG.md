@@ -4,6 +4,24 @@ All notable changes to the `gobbo` Python package are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.1]
+
+### Fixed (polish, no math changes)
+
+- **Quieter, friendlier import:** the library no longer calls
+  `logging.basicConfig()` (libraries must not configure the root logger), and
+  the bare-install message about optional geospatial extras is now an
+  INFO-level note explaining that core exact math is fully functional and how
+  to add extras (`pip install "gobbo[geospatial]"`). Default installs are
+  silent.
+- **PyPI metadata:** "Gobbo Datum Labs" now leads the Author field
+  ("Gobbo Datum Labs, Adam Gobbo (inventor)"); the maintainer entry carries
+  the support contact.
+- **Standalone test runs:** CLI tests invoke `sys.executable` (work in any
+  venv), and the two monorepo-only parity tests (TS HTTP-surface manifest,
+  TS segment-traverse golden) now skip cleanly when those private fixtures
+  are absent instead of failing.
+
 ## [2.0.0]
 
 ### Changed (package renamed to `gobbo`)

@@ -9,7 +9,10 @@ class TestHttpClientParity(unittest.TestCase):
     def test_manifest_methods_exist(self) -> None:
         repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
         manifest = os.path.join(repo_root, "scripts", "sdk-http-surface.json")
-        self.assertTrue(os.path.isfile(manifest), msg=f"Missing {manifest}")
+        if not os.path.isfile(manifest):
+            # The TS/Python parity manifest lives in the private monorepo;
+            # standalone SDK checkouts and installed wheels don't ship it.
+            self.skipTest(f"parity manifest not present outside the monorepo: {manifest}")
         with open(manifest, encoding="utf-8") as f:
             surface = json.load(f)
         from gobbo.http_client import GobboClient

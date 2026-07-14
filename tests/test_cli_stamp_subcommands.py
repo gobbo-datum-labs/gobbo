@@ -1,12 +1,15 @@
 import json
 import os
 import subprocess
+import sys
 import unittest
 
 
 class TestCliStampSubcommands(unittest.TestCase):
     def _run_cli(self, args):
-        cmd = ["python3", "-m", "gobbo.core.cli"] + args
+        # sys.executable (not "python3") so the test works against an
+        # installed wheel in any venv, not just the monorepo checkout.
+        cmd = [sys.executable, "-m", "gobbo.core.cli"] + args
         return subprocess.run(
             cmd,
             capture_output=True,
