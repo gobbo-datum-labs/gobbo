@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gobbo"
+version = "2.0.0"
+description = "Gobbo 9D Voxel Datum and STAMP Technology — universal positioning (octree paths), pairwise STAMP / E-STAMP helpers, and optional HTTP client for Secure Envelope APIs. Copyright Gobbo Datum Labs; inventor: Adam Gobbo."
+readme = "README.md"
+requires-python = ">=3.8"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+  { name = "Gobbo Datum Labs", email = "support@gobbodatumlabs.com" },
+  { name = "Adam Gobbo" },
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/gobbo-datum-labs/gobbo"
+Documentation = "https://github.com/gobbo-datum-labs/gobbo"
+
+[project.optional-dependencies]
+http = ["requests>=2.28.0"]
+http-strict = ["requests>=2.28.0", "pydantic>=2.4.0"]
+geospatial = [
+  "pyproj",
+  "mgrs",
+  # packaging is an undeclared runtime dependency of mgrs (core.py imports
+  # packaging.tags); without it the mgrs import fails at runtime.
+  "packaging",
+  "laspy",
+  "rasterio",
+  "shapely",
+  "mpmath",
+]
+gnss = ["numpy>=1.19"]
+nav = [
+  "numpy>=1.19",
+  "ultralytics",
+  "opencv-python-headless",
+]
+
+[project.scripts]
+gobbo = "gobbo.core.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gobbo*"]
+exclude = ["gobbo_datum*"]
+
+[tool.setuptools.package-data]
+gobbo = [
+  "PRD.md",
+  "core/local_voxels/*.json",
+  "docs/training/*.md",
+  "docs/formal/*.md",
+  "examples/*.py",
+]

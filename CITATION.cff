@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "gobbo — Gobbo 9D Voxel Datum with STAMP Technology"
+message: "If you use this software, cite Gobbo Datum Labs and inventor Adam Gobbo; see ATTRIBUTION.md."
+type: software
+authors:
+  - family-names: Gobbo
+    given-names: Adam
+    affiliation: Gobbo Datum Labs
+  - name: Gobbo Datum Labs
+repository-code: "https://github.com/gobbo-datum-labs/gobbo"
+url: "https://github.com/gobbo-datum-labs/gobbo"
+license: "Apache-2.0"
+version: "2.0.0"
+date-released: "2026-07-14"
+keywords:
+  - gobbo
+  - gobbo-9d-voxel-datum
+  - ecef
+  - octree
+  - voxel
+  - stamp
+  - estamp

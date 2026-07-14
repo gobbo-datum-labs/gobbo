@@ -1,0 +1,112 @@
+name: Publish gobbo to PyPI
+
+# Publishes the Python package `gobbo` using PyPI Trusted Publishing
+# (OIDC — no API tokens in secrets).
+#
+# One-time HUMAN setup (before the first run can succeed):
+#   1. Claim/own the `gobbo` project name on pypi.org and test.pypi.org.
+#   2. On BOTH indexes, add a Trusted Publisher:
+#      owner: gobbo-datum-labs, repository: gobbo,
+#      workflow: pypi-publish.yml, environment: testpypi (resp. pypi).
+#   3. Create GitHub environments `testpypi` and `pypi`; give `pypi` a
+#      required-reviewer protection rule so production publishes are manual.
+#
+# Flow: tag `gobbo-vX.Y.Z` (must match pyproject version) → build → TestPyPI
+# → install-from-TestPyPI smoke test → PyPI (behind the environment gate).
+
+on:
+  push:
+    tags:
+      - "gobbo-v*"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify tag matches pyproject version
+        if: startsWith(github.ref, 'refs/tags/gobbo-v')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#gobbo-v}"
+          PY_VERSION=$(python -c "import re,pathlib;print(re.search(r'^version\s*=\s*\"([^\"]+)\"', pathlib.Path('pyproject.toml').read_text(), re.M).group(1))")
+          echo "tag=$TAG_VERSION pyproject=$PY_VERSION"
+          test "$TAG_VERSION" = "$PY_VERSION" || (echo "ERROR: tag/version mismatch" && exit 1)
+
+      - name: Build sdist + wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      - name: Smoke test wheel (import gobbo, mint a stamp, docs bundled)
+        run: |
+          python -m venv /tmp/wheel-smoke
+          /tmp/wheel-smoke/bin/pip install dist/*.whl
+          /tmp/wheel-smoke/bin/python - <<'PY'
+          import gobbo, pathlib
+          path_int, depth = gobbo.gobbo_from_lla(40.6413, -73.7781, 4.0, depth=30)
+          s = gobbo.create_stamp(
+              lat=40.6413, lon=-73.7781, alt=4.0, depth=30,
+              temporal=1752444000, assignment="ci:smoke", metric="temperature_c",
+              point=22.5, source="pypi-publish-ci", created_at=1752444000123,
+          )
+          assert len(s.stamp_id) == 64
+          training = pathlib.Path(gobbo.__file__).parent / "docs" / "training"
+          assert len(list(training.glob("*.md"))) >= 10, "training docs missing from wheel"
+          assert (pathlib.Path(gobbo.__file__).parent / "docs" / "formal" / "PRIMER.md").exists()
+          print("wheel-smoke-ok", gobbo.__version__)
+          PY
+          /tmp/wheel-smoke/bin/gobbo --version
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: gobbo-dists
+          path: dist/
+
+  publish-testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/gobbo
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: gobbo-dists
+          path: dist/
+
+      - name: Publish to TestPyPI (Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+  publish-pypi:
+    needs: publish-testpypi
+    runs-on: ubuntu-latest
+    # The `pypi` environment should carry a required-reviewer rule so this
+    # final step is an explicit human approval.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/gobbo
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: gobbo-dists
+          path: dist/
+
+      - name: Publish to PyPI (Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1

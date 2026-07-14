@@ -1,0 +1,23 @@
+[
+  {
+    "id": "path_encoding_zero_depth_10",
+    "kind": "path_encoding",
+    "depth": 10,
+    "path_oct": "0000000000",
+    "path_int": 0
+  },
+  {
+    "id": "path_encoding_all_sevens_depth_4",
+    "kind": "path_encoding",
+    "depth": 4,
+    "path_oct": "7777",
+    "path_int": 4095
+  },
+  {
+    "id": "path_encoding_sample_depth_12",
+    "kind": "path_encoding",
+    "depth": 12,
+    "path_oct": "166666643731",
+    "path_int": 15952725977
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "reverse_depth_4_reference",
+    "kind": "reverse",
+    "path_int": 560,
+    "depth": 4,
+    "expected": {
+      "center_ecef_km": [-343750.0, -343750.0, 31250.0],
+      "lla": [3.6783731142460376, -135.0, 480761240.4923152]
+    },
+    "tolerances": {
+      "ecef_km_abs": 1e-9,
+      "lat_deg_abs": 1e-9,
+      "lon_deg_abs": 1e-9,
+      "alt_m_abs": 1e-3
+    }
+  },
+  {
+    "id": "reverse_depth_6_reference",
+    "kind": "reverse",
+    "path_int": 114638,
+    "depth": 6,
+    "expected": {
+      "center_ecef_km": [-289062.5, 460937.5, 476562.5],
+      "lla": [41.217086969897295, 122.09259132873417, 716910008.7009754]
+    },
+    "tolerances": {
+      "ecef_km_abs": 1e-9,
+      "lat_deg_abs": 1e-9,
+      "lon_deg_abs": 1e-9,
+      "alt_m_abs": 1e-3
+    }
+  }
+]
