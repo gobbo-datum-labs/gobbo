@@ -1,0 +1,86 @@
+[
+  {
+    "id": "forward_ecef_origin_depth_4",
+    "kind": "forward",
+    "system": "ecef",
+    "depth": 4,
+    "input": {
+      "x_km": 0.0,
+      "y_km": 0.0,
+      "z_km": 0.0
+    },
+    "expected": {
+      "path_oct": "7000",
+      "path_int": 3584
+    }
+  },
+  {
+    "id": "forward_lla_equator_depth_10",
+    "kind": "forward",
+    "system": "lla",
+    "depth": 10,
+    "input": {
+      "lat_deg": 0.0,
+      "lon_deg": 0.0,
+      "alt_m": 0.0
+    },
+    "expected": {
+      "path_oct": "7000000440",
+      "path_int": 939524384
+    }
+  },
+  {
+    "id": "forward_lla_sf_depth_12",
+    "kind": "forward",
+    "system": "lla",
+    "depth": 12,
+    "input": {
+      "lat_deg": 37.7749,
+      "lon_deg": -122.4194,
+      "alt_m": 30.0
+    },
+    "expected": {
+      "path_oct": "166666643731",
+      "path_int": 15952725977
+    }
+  },
+  {
+    "id": "forward_utm_depth_12",
+    "kind": "forward",
+    "system": "utm",
+    "depth": 12,
+    "input": {
+      "zone": 10,
+      "easting_m": 551000.0,
+      "northing_m": 4180000.0,
+      "hemisphere": "N",
+      "alt_m": 0.0
+    },
+    "expected": {
+      "path_oct": "166666647142",
+      "path_int": 15952727650
+    },
+    "expected_precise": {
+      "path_oct": "166666643731",
+      "path_int": 15952725977
+    }
+  },
+  {
+    "id": "forward_mgrs_depth_12",
+    "kind": "forward",
+    "system": "mgrs",
+    "depth": 12,
+    "input": {
+      "mgrs": "33UXP04",
+      "alt_m": 0.0
+    },
+    "expected": {
+      "path_oct": "700000044106",
+      "path_int": 60129560646
+    },
+    "expected_precise": {
+      "path_oct": "700000050211",
+      "path_int": 60129562761
+    }
+  }
+]

@@ -1,0 +1,14 @@
+include README.md
+include LICENSE
+include NOTICE
+include ATTRIBUTION.md
+include EULA.md
+include TRADEMARKS.md
+include CITATION.cff
+recursive-include docs *.md
+include gobbo/PRD.md
+recursive-include gobbo/docs *.md
+recursive-include gobbo/examples *.py
+recursive-include gobbo/core/local_voxels *.json
+recursive-include us_cities *.geojson
+recursive-include tests *.py *.json

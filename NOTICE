@@ -1,0 +1,22 @@
+Gobbo Datum SDK — Gobbo 9D Voxel Datum with STAMP Technology
+Copyright 2026 Gobbo Datum Labs. All rights reserved.
+
+Original technical authorship and invention: Adam Gobbo (founder / inventor).
+
+This product includes software developed by Gobbo Datum Labs and contributors.
+
+Project attribution:
+- Name: Gobbo Datum SDK (Python package: gobbo — installed via `pip install gobbo`)
+- Technology: Gobbo 9D Voxel Datum; STAMP and E-STAMP interaction surfaces
+- Origin: Gobbo Datum Labs
+- Repository: https://github.com/gobbo-datum-labs/gobbo
+
+The names “Gobbo”, “Gobbo Datum”, “Gobbo 9D Voxel Datum”, “STAMP”, and “E-STAMP”
+refer to technologies originated by Gobbo Datum Labs and Adam Gobbo.
+
+If you redistribute this software or derivative works under Apache-2.0, retain
+this NOTICE (or equivalent attribution notices) as described in the Apache
+License, Version 2.0. Do not misrepresent the authorship or ownership of the
+underlying Gobbo / STAMP technology.
+
+Integrator citation guidance: see ATTRIBUTION.md in this package.
