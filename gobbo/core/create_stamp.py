@@ -31,6 +31,7 @@ from gobbo.core.stamp_canonical import (
 )
 from gobbo.core.stamp_models import ALLOWED_FACT_KINDS, DEFAULT_FACT_KIND
 from gobbo.core.stamp_sentence import build_stamp_sentence, format_error_phrase
+from gobbo.core.stamp_vector import stamp_vector
 
 DATUM_ID = "gobbo:v1"
 DEFAULT_DEPTH = 30
@@ -69,6 +70,12 @@ class GobboStampRecord:
     position_error_m: Optional[float] = None
     #: E-STAMP only: when the forecast was issued (equals ``created_at_ms``).
     issued_at_ms: Optional[int] = None
+
+    @property
+    def vector(self) -> "list[float]":
+        """The STAMP vector (``stampvec:1``): 512 numbers, the same for the
+        same STAMP data in every language (spec/STAMP_VECTOR.md)."""
+        return stamp_vector(self)
 
 
 def create_stamp(

@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-18
+
+### Added — one identical vector per STAMP
+
+- **The STAMP vector** (`stampvec:1`, `spec/STAMP_VECTOR.md`, standard
+  version 1.2): 512 numbers worked out from all the data of a STAMP, with no
+  model. The same STAMP data gives the same vector, bit for bit, in Python
+  (`stamp.vector`, `stamp_vector`, `build_stamp_vector`), TypeScript
+  (`buildStampVector`), Rust (`build_stamp_vector`), C
+  (`gobbo_stamp_vector`), Go (`BuildStampVector`), Kotlin
+  (`StampVector.build`) and Swift (`StampVector.build`). All seven are held
+  to `conformance/stamp-vector-vectors.json`.
+- `compare_stamp_vectors` (Python) reads two STAMP vectors: distance between
+  the Gobbo Voxel centres, time apart, value difference, and how alike the
+  subject, metric, unit and source are.
+- A STAMP record may carry the vector as the JSON member `vector`. The
+  `make_stamp` tool of the STAMP server returns it with `include_vector`.
+
 ## [3.1.1] - 2026-12-18
 
 The first release with the final supplemental terms (version 1.2, Wyoming

@@ -1,16 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright Gobbo Datum Labs.
 
-"""The two vectors of a STAMP: where it is, and what it means.
+"""The vectors of a STAMP.
 
+- The **STAMP vector** (``stamp_vector``, ``spec/STAMP_VECTOR.md``) is the one
+  standard vector of a STAMP: 512 numbers worked out from all the data of the
+  STAMP, with no model. The same STAMP data gives the same vector in every
+  language and on every machine. ``compare_stamp_vectors`` reads two of them.
 - The **geometric vector** between two STAMPs runs from the centre of one
   Gobbo Voxel to the centre of the other: distance, Gobbo Azimuth, Gobbo Tilt.
-- The **meaning vector** of a STAMP is an embedding of its sentence. The
-  sentence is the same in every language, so any two systems that use the same
-  embedding model get the same vector for the same STAMP.
-
-This module does not ship or call a model. You pass ``embed``, any function
-that turns a list of strings into a list of vectors.
+- A **learned meaning vector** is an embedding of the STAMP sentence by a
+  model you choose. It is optional and depends on that model: two systems get
+  the same one only when they use the same model. This module does not ship
+  or call a model. You pass ``embed``, any function that turns a list of
+  strings into a list of vectors.
 """
 
 from __future__ import annotations
@@ -21,10 +24,13 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 from gobbo.core.create_stamp import GobboStampRecord
 from gobbo.core.gobbo import gobbo_center_ecef_m
 from gobbo.core.pairwise_stamp import gobbo_azimuth_tilt_distance_m
+from gobbo.core.stamp_vector import compare_stamp_vectors, stamp_vector
 
 Embed = Callable[[List[str]], Sequence[Sequence[float]]]
 
 __all__ = [
+    "stamp_vector",
+    "compare_stamp_vectors",
     "meaning_text",
     "meaning_vectors",
     "cosine_similarity",
@@ -75,8 +81,13 @@ def geometric_vector(a: GobboStampRecord, b: GobboStampRecord) -> Dict[str, floa
 def stamp_vectors(
     a: GobboStampRecord, b: GobboStampRecord, embed: Optional[Embed] = None
 ) -> Dict[str, Any]:
-    """Both vectors for a pair: geometry always, meaning when ``embed`` is given."""
-    out: Dict[str, Any] = {"geometric": geometric_vector(a, b)}
+    """The vectors of a pair: geometry and the two STAMP vectors always, a
+    learned meaning vector when ``embed`` is given."""
+    va_std, vb_std = stamp_vector(a), stamp_vector(b)
+    out: Dict[str, Any] = {
+        "geometric": geometric_vector(a, b),
+        "stamp_vector": {"a": va_std, "b": vb_std, "compare": compare_stamp_vectors(va_std, vb_std)},
+    }
     if embed is not None:
         va, vb = meaning_vectors([a, b], embed)
         out["meaning"] = {"similarity": cosine_similarity(va, vb), "a": va, "b": vb}

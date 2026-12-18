@@ -1,5 +1,13 @@
 # Gobbo STAMP Standard: changes
 
+## 1.2 (18 December 2026)
+
+- [STAMP_VECTOR.md](STAMP_VECTOR.md): the STAMP vector, version line
+  `stampvec:1`. One fixed vector of 512 numbers per STAMP, worked out from
+  the record alone, identical for identical STAMP data in every language.
+  STAMP §1 gains the optional record member `vector`. No identity, address
+  or sentence changes.
+
 ## 1.1 (18 December 2026)
 
 - STAMP §1.1: the JSON form of a STAMP record. No identity, address or

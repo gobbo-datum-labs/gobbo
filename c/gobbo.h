@@ -73,6 +73,29 @@ char *gobbo_lla_to_ecef_pm(double lat, double lon, double alt);
 /* The centre of a Gobbo Voxel in ECEF integer picometres, as "x,y,z". */
 char *gobbo_voxel_center_ecef_pm(const char *path_int, int depth);
 
+/* The STAMP vector (spec/STAMP_VECTOR.md): the same 512 numbers for the same
+ * STAMP data in every language. Writes GOBBO_STAMP_VECTOR_LENGTH doubles to
+ * out and returns 0; returns -1 and writes nothing when the record is
+ * refused. fact_kind NULL means "raw_measurement". */
+#define GOBBO_STAMP_VECTOR_LENGTH 512
+int gobbo_stamp_vector(const char *path_int,
+                       int64_t depth,
+                       const char *temporal,
+                       const char *assignment,
+                       const char *metric,
+                       const char *point,
+                       const char *point_value,        /* optional */
+                       const double *lat,              /* optional */
+                       const double *lon,              /* optional */
+                       const double *alt,              /* optional */
+                       const char *source,             /* optional */
+                       int64_t created_at_ms,
+                       const char *point_unit,         /* optional */
+                       const double *point_error,      /* optional */
+                       const double *position_error_m, /* optional */
+                       const char *fact_kind,          /* optional */
+                       double *out);
+
 void gobbo_string_free(char *s);
 
 #ifdef __cplusplus

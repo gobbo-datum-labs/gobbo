@@ -160,22 +160,27 @@ def make_stamp(
     source: str = "assistant",
     depth: Optional[int] = None,
     precision_m: Optional[float] = None,
+    include_vector: bool = False,
 ) -> Dict[str, Any]:
     """Write one STAMP: a fact at a place and time, with its sentence and stamp_id.
 
     ``assignment`` is the subject (for example ``callsign:GDL1``), ``metric``
     what was measured, ``value`` the number or text, ``unit`` its unit,
     ``error`` its one-sigma uncertainty in the same unit, ``source`` who
-    produced it. The STAMP is returned, not stored.
+    produced it. The STAMP is returned, not stored. ``include_vector`` adds
+    the STAMP vector: 512 numbers that are the same for the same STAMP data
+    on every system, for storing and comparing STAMPs.
     """
     time_ms = time_to_ms(time)
-    return _record(
-        create_stamp(
-            lat=lat, lon=lon, alt=alt_m, temporal=time_ms, assignment=assignment,
-            metric=metric, point=_number_or_text(value), depth=depth, precision_m=precision_m,
-            point_unit=unit, point_error=error, source=source, created_at=time_ms,
-        )
+    stamp = create_stamp(
+        lat=lat, lon=lon, alt=alt_m, temporal=time_ms, assignment=assignment,
+        metric=metric, point=_number_or_text(value), depth=depth, precision_m=precision_m,
+        point_unit=unit, point_error=error, source=source, created_at=time_ms,
     )
+    record = _record(stamp)
+    if include_vector:
+        record["vector"] = stamp.vector
+    return record
 
 
 def _number_or_text(value: Any) -> Any:

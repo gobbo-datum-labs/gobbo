@@ -294,3 +294,53 @@ fn segment_traverse() {
         assert_eq!(got, want, "{}", c["id"]);
     }
 }
+
+fn vector_input(v: &Value) -> StampVectorInput {
+    StampVectorInput {
+        path_int: s(v, "pathInt"),
+        depth: v["depth"].as_i64().unwrap(),
+        temporal: s(v, "temporal"),
+        assignment: s(v, "assignment"),
+        metric: s(v, "metric"),
+        point: s(v, "point"),
+        point_value: os(v, "pointValue"),
+        lat: v["lat"].as_f64(),
+        lon: v["lon"].as_f64(),
+        alt: v["alt"].as_f64(),
+        source: os(v, "source"),
+        created_at_ms: v["createdAt"].as_i64().unwrap(),
+        point_unit: os(v, "pointUnit"),
+        point_error: v["pointError"].as_f64(),
+        position_error_m: v["positionErrorM"].as_f64(),
+        fact_kind: s(v, "factKind"),
+    }
+}
+
+fn bits(v: &[f64]) -> Vec<u64> {
+    v.iter().map(|x| x.to_bits()).collect()
+}
+
+fn expected_bits(v: &Value) -> Vec<u64> {
+    v.as_array().unwrap().iter().map(|x| x.as_f64().unwrap().to_bits()).collect()
+}
+
+#[test]
+fn stamp_vector() {
+    let p = pack("stamp-vector-vectors.json");
+    assert_eq!(p["version"], STAMP_VECTOR_VERSION);
+    assert_eq!(p["length"].as_u64().unwrap() as usize, STAMP_VECTOR_LENGTH);
+    let cases = p["cases"].as_array().unwrap();
+    assert!(cases.len() >= 40);
+    for c in cases {
+        let got = build_stamp_vector(&vector_input(&c["input"])).unwrap();
+        assert_eq!(bits(&got), expected_bits(&c["vector"]), "{}", c["name"]);
+    }
+    for c in p["nfcPairs"].as_array().unwrap() {
+        let want = expected_bits(&c["vector"]);
+        assert_eq!(bits(&build_stamp_vector(&vector_input(&c["inputNfc"])).unwrap()), want);
+        assert_eq!(bits(&build_stamp_vector(&vector_input(&c["inputNfd"])).unwrap()), want);
+    }
+    for c in p["rejected"].as_array().unwrap() {
+        assert!(build_stamp_vector(&vector_input(&c["input"])).is_err(), "{}", c["name"]);
+    }
+}

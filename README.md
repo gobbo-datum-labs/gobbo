@@ -8,9 +8,9 @@
 
 **The standard:** the written specification is in [`spec/`](spec/README.md) and the shared conformance pack every implementation must pass is in [`conformance/`](conformance/README.md).
 
-**Languages:** Python (`pip install gobbo`), TypeScript ([`ts/`](ts)), [Rust](rust), [C](c), [Go](go), [Kotlin](kotlin) and [Swift](swift). Each works out the same Gobbo Voxel from latitude, longitude and altitude, mints the same `stamp_id`, writes the same sentence and scores E-STAMPs the same way; all seven run the same conformance pack on every pull request.
+**Languages:** Python (`pip install gobbo`), TypeScript (`npm install @gobbodatumlabs/gobbo`, source in [`ts/`](ts)), [Go](go) (`go get github.com/gobbo-datum-labs/gobbo/go@v1.1.0`), [Swift](swift) (add this repository's address as a package, version 3.2.0), [Rust](rust), [C](c) and [Kotlin](kotlin). Each works out the same Gobbo Voxel from latitude, longitude and altitude, mints the same `stamp_id`, writes the same sentence, builds the same STAMP vector and scores E-STAMPs the same way; all seven run the same conformance pack on every pull request.
 
-**For AI:** a STAMP server for AI assistants (`pip install "gobbo[mcp]"`, then `gobbo-mcp`), converters from GeoJSON, CSV, ADS-B, GPX, KML, METAR, weather model files (GRIB2, NetCDF), GeoTIFF and LAS, the meaning vector of a STAMP, and give-to-get sharing at coarse Gobbo Voxels. See [`docs/AI_NATIVE.md`](docs/AI_NATIVE.md).
+**For AI:** a STAMP server for AI assistants (`pip install "gobbo[mcp]"`, then `gobbo-mcp`), converters from GeoJSON, CSV, ADS-B, GPX, KML, METAR, weather model files (GRIB2, NetCDF), GeoTIFF and LAS, the STAMP vector (one fixed vector per STAMP, identical for identical STAMP data in every language), and give-to-get sharing at coarse Gobbo Voxels. See [`docs/AI_NATIVE.md`](docs/AI_NATIVE.md).
 
 Universal positioning framework for converting spatial data to Gobbo octree paths. "The one datum to rule them all."
 

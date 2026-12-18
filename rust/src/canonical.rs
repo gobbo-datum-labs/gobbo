@@ -29,7 +29,7 @@ pub struct CanonicalStampInput {
     pub created_at_ms: i64,
 }
 
-fn normalize_field(field: &str, value: &str) -> Result<String, GobboError> {
+pub(crate) fn normalize_field(field: &str, value: &str) -> Result<String, GobboError> {
     let nfc: String = value.nfc().collect();
     for ch in nfc.chars() {
         let cp = ch as u32;

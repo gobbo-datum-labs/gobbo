@@ -49,7 +49,7 @@ connects to a server as an assistant would.
 |---|---|
 | `locate` | The Gobbo Voxel that contains a latitude, longitude and altitude, at a depth or for a position uncertainty |
 | `voxel_info` | Centre, edge length and parent of a Gobbo Voxel address |
-| `make_stamp` | One STAMP with its sentence and `stamp_id` |
+| `make_stamp` | One STAMP with its sentence and `stamp_id`, and its STAMP vector on request |
 | `score_forecast` | An E-STAMP scored against the STAMP that arrived |
 | `vector_between` | Distance, Gobbo Azimuth and Gobbo Tilt between two places |
 | `convert_to_stamps` | GeoJSON, CSV, ADS-B, GPX, KML or METAR text turned into STAMPs |
@@ -138,21 +138,48 @@ at `max_stamps` (100,000 by default) and take `step` to keep every Nth cell.
 A grid or dataset valid after its `issued_at` is minted as E-STAMPs, ready
 for `score_estamp` when the real STAMP arrives.
 
-## 3. The two vectors of a STAMP
+## 3. The STAMP vector
+
+Every STAMP has one standard vector: 512 numbers worked out from all the data
+of the STAMP (place, time, subject, metric, value, unit, ± error, position
+error, source, fact kind). There is no model and no setting, so two developers
+with the same STAMP data hold the same vector, bit for bit, in Python,
+TypeScript, Rust, C, Go, Kotlin and Swift. The rule is
+[`spec/STAMP_VECTOR.md`](../spec/STAMP_VECTOR.md) and every language is held
+to `conformance/stamp-vector-vectors.json`.
+
+```python
+from gobbo import create_stamp, compare_stamp_vectors
+
+a = create_stamp(lat=29.98, lon=-95.34, alt=30, depth=22, temporal=1752444000000,
+                 assignment="callsign:GDL1", metric="ground_speed", point=452,
+                 point_unit="kt", point_error=3, source="adsb.lol", created_at=1752444000123)
+a.vector                      # 512 numbers, the same on every system
+compare_stamp_vectors(a.vector, b.vector)
+# identical, distance_m, delta_t_s, delta_point, same_fact_kind,
+# assignment_similarity, metric_similarity, point_similarity, unit_similarity, source_similarity
+```
+
+Store the vector beside the STAMP in any vector database. Each part has a
+fixed place (centre of the Gobbo Voxel, time, value, then the text parts), so
+a search can weight place, time, subject or metric as it needs. The
+`make_stamp` tool returns it when `include_vector` is true.
+
+Two more vectors are in `gobbo.meaning`:
 
 ```python
 from gobbo.meaning import geometric_vector, meaning_vectors, stamp_vectors
 
 geometric_vector(a, b)   # distance_m, gobbo_azimuth_deg, gobbo_tilt_deg, delta_t_s
 meaning_vectors(stamps, embed)   # embed: list of sentences -> list of vectors
-stamp_vectors(a, b, embed)       # both, with the cosine similarity of meaning
+stamp_vectors(a, b, embed)       # geometry, both STAMP vectors compared, and the learned similarity
 ```
 
 The geometric vector runs from the centre of one Gobbo Voxel to the centre of
-the other. The meaning vector is an embedding of the STAMP sentence. The
-sentence is identical in every language, so two systems using the same
-embedding model get the same vector for the same STAMP. This package does not
-ship or call a model: you pass the `embed` function.
+the other. `meaning_vectors` is a learned embedding of the STAMP sentence by a
+model you pass in. It can tell that "wind" and "breeze" are close, which the
+STAMP vector does not, but two systems get the same one only when they use the
+same model. This package does not ship or call a model.
 
 ## 4. Give-to-get: share without giving away where you are
 

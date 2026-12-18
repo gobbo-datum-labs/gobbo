@@ -17,3 +17,4 @@ export * from "./datum-conformance.js";
 export * from "./collection.js";
 export * from "./stamp-sentence.js";
 export * from "./estamp.js";
+export * from "./stamp-vector.js";

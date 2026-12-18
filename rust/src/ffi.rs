@@ -7,8 +7,8 @@
 //! `gobbo_string_free`. A null return means the input was refused.
 
 use crate::{
-    build_stamp_sentence, compute_gobbo, compute_gobbo_high, lla_to_ecef_pm, stamp_id_v2, voxel_center_ecef_pm,
-    CanonicalStampInput, EcefPm, SentenceInput, Tense, MAX_DEPTH,
+    build_stamp_sentence, build_stamp_vector, compute_gobbo, compute_gobbo_high, lla_to_ecef_pm, stamp_id_v2, voxel_center_ecef_pm,
+    CanonicalStampInput, EcefPm, SentenceInput, StampVectorInput, Tense, MAX_DEPTH, STAMP_VECTOR_LENGTH,
 };
 use std::ffi::{c_char, c_int, CStr, CString};
 
@@ -163,6 +163,64 @@ pub unsafe extern "C" fn gobbo_voxel_center_ecef_pm(path_int: *const c_char, dep
         Some(xyz(voxel_center_ecef_pm(&p, d)))
     };
     out(build())
+}
+
+/// The STAMP vector (`spec/STAMP_VECTOR.md`): writes 512 doubles to `out`
+/// and returns 0, or returns -1 and writes nothing when the record is refused.
+///
+/// # Safety
+/// Text pointers must be null or valid NUL-terminated UTF-8; number pointers
+/// must be null or point to a double; `out` must have room for 512 doubles.
+#[no_mangle]
+pub unsafe extern "C" fn gobbo_stamp_vector(
+    path_int: *const c_char,
+    depth: i64,
+    temporal: *const c_char,
+    assignment: *const c_char,
+    metric: *const c_char,
+    point: *const c_char,
+    point_value: *const c_char,
+    lat: *const f64,
+    lon: *const f64,
+    alt: *const f64,
+    source: *const c_char,
+    created_at_ms: i64,
+    point_unit: *const c_char,
+    point_error: *const f64,
+    position_error_m: *const f64,
+    fact_kind: *const c_char,
+    out: *mut f64,
+) -> c_int {
+    if out.is_null() {
+        return -1;
+    }
+    let build = || {
+        Some(StampVectorInput {
+            path_int: req(path_int)?,
+            depth,
+            temporal: req(temporal)?,
+            assignment: req(assignment)?,
+            metric: req(metric)?,
+            point: req(point)?,
+            point_value: opt(point_value),
+            lat: num(lat),
+            lon: num(lon),
+            alt: num(alt),
+            source: opt(source),
+            created_at_ms,
+            point_unit: opt(point_unit),
+            point_error: num(point_error),
+            position_error_m: num(position_error_m),
+            fact_kind: opt(fact_kind).unwrap_or_default(),
+        })
+    };
+    match build().and_then(|i| build_stamp_vector(&i).ok()) {
+        Some(v) => {
+            std::ptr::copy_nonoverlapping(v.as_ptr(), out, STAMP_VECTOR_LENGTH);
+            0
+        }
+        None => -1,
+    }
 }
 
 /// Release a string returned by this library.

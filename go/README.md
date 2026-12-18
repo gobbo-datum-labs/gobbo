@@ -2,8 +2,14 @@
 
 > **Terms:** by downloading, installing or using this SDK you agree to the [Gobbo SDK Supplemental End User License Agreement](https://github.com/gobbo-datum-labs/gobbo/blob/main/EULA.md), which sets the permitted Gobbo names and the naming of STAMP, STAMP Format and E-STAMP. The code is licensed under Apache-2.0.
 
-The same `stamp_id`, the same STAMP sentence and the same E-STAMP scoring as
+The same `stamp_id`, the same STAMP sentence, the same STAMP vector and the same E-STAMP scoring as
 every other Gobbo SDK, held to the shared [conformance pack](../conformance).
+
+```sh
+go get github.com/gobbo-datum-labs/gobbo/go@v1.1.0
+```
+
+The Go module is numbered on its own (1.x); `v1.1.0` is SDK release 3.2.0.
 
 ```go
 import gobbo "github.com/gobbo-datum-labs/gobbo/go"

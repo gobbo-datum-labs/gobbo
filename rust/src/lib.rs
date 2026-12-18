@@ -8,6 +8,8 @@
 //! - `stampv:2` canonical string and `stamp_id` (`spec/STAMP_CANONICAL_V2.md`)
 //! - the STAMP sentence and its E-STAMP future tense (`spec/STAMP.md` §2, §4)
 //! - scoring an E-STAMP against the STAMP that arrives (`spec/STAMP.md` §5)
+//! - the STAMP vector, the same 512 numbers for the same STAMP data everywhere
+//!   (`spec/STAMP_VECTOR.md`)
 //!
 //! Held to the shared conformance pack in `conformance/`.
 
@@ -16,6 +18,7 @@ mod datum;
 mod estamp;
 pub mod ffi;
 mod sentence;
+mod vector;
 
 pub use canonical::{
     compute_stamp_id, js_number_string, stamp_id_v2, temporal_ms_from_temporal,
@@ -24,6 +27,10 @@ pub use canonical::{
 pub use datum::*;
 pub use estamp::{score_estamp, EStampScore, ScorableStamp, FACT_KIND_ESTIMATE};
 pub use sentence::{build_stamp_sentence, format_time_phrase, SentenceInput, Tense};
+pub use vector::{
+    build_stamp_vector, StampVectorInput, STAMP_VECTOR_FACT_KINDS, STAMP_VECTOR_LENGTH,
+    STAMP_VECTOR_TEXT_BLOCKS, STAMP_VECTOR_VERSION,
+};
 
 /// Error for any input the standard says must be refused.
 #[derive(Debug, Clone, PartialEq, Eq)]

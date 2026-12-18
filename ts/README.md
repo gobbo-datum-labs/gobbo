@@ -49,6 +49,7 @@ console.log(scoreEStamp(forecast, seen).sentence);
 | `gobbo/stamp-canonical` | `stampv:2` canonical string and `stamp_id` |
 | `gobbo/stamp-sentence` | the frozen sentence, present and future tense |
 | `gobbo/estamp` | `scoreEStamp` |
+| `gobbo/stamp-vector` | `buildStampVector`: the STAMP vector, the same 512 numbers for the same STAMP data in every language |
 | `gobbo/collection` | `createStamp`, `createEStamp`, `CollectionClient` (Gobbo STAMP API) |
 | `gobbo/gobbo-voxel-traverse`, `gobbo/gobbo-traverse-tilt` | voxels along a segment; Gobbo Azimuth / Tilt / distance |
 

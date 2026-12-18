@@ -11,7 +11,7 @@ Copyright 2026 Gobbo Datum Labs. Inventor / original technical authorship: Adam 
 Licensed under Apache-2.0; see LICENSE, NOTICE, and ATTRIBUTION.md in the package root.
 """
 
-__version__ = "3.1.1"
+__version__ = "3.2.0"
 
 from gobbo.core.gobbo import (
     GobboError,
@@ -84,6 +84,14 @@ from gobbo.core.stamp_models import (
     StampInteractionRow,
     StampSpatial,
 )
+from gobbo.core.stamp_vector import (
+    STAMP_VECTOR_LENGTH,
+    STAMP_VECTOR_VERSION,
+    StampVectorError,
+    build_stamp_vector,
+    compare_stamp_vectors,
+    stamp_vector,
+)
 from gobbo.core.stamp_sentence import (
     ESTAMP_SENTENCE_TEMPLATE,
     STAMP_SENTENCE_TEMPLATE,
@@ -140,6 +148,12 @@ __all__ = [
     "STAMP_SENTENCE_TEMPLATE_FULL",
     "ESTAMP_SENTENCE_TEMPLATE",
     "build_stamp_sentence",
+    "STAMP_VECTOR_LENGTH",
+    "STAMP_VECTOR_VERSION",
+    "StampVectorError",
+    "build_stamp_vector",
+    "compare_stamp_vectors",
+    "stamp_vector",
     "EPSILON_M",
     "MILS_PER_DEGREE_AZIMUTH",
     "MILS_PER_DEGREE_TILT",

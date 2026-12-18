@@ -20,7 +20,7 @@ enum SHA256 {
         (x >> n) | (x << (32 - n))
     }
 
-    static func hex(_ message: [UInt8]) -> String {
+    private static func words(_ message: [UInt8]) -> [UInt32] {
         var h: [UInt32] = [
             0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
         ]
@@ -56,9 +56,24 @@ enum SHA256 {
             h[0] = h[0] &+ a; h[1] = h[1] &+ b; h[2] = h[2] &+ c; h[3] = h[3] &+ d
             h[4] = h[4] &+ e; h[5] = h[5] &+ f; h[6] = h[6] &+ g; h[7] = h[7] &+ hh
         }
+        return h
+    }
+
+    /// The 32 bytes of the digest.
+    static func bytes(_ message: [UInt8]) -> [UInt8] {
+        var out: [UInt8] = []
+        for word in words(message) {
+            for shift in stride(from: 24, through: 0, by: -8) {
+                out.append(UInt8((word >> UInt32(shift)) & 0xff))
+            }
+        }
+        return out
+    }
+
+    static func hex(_ message: [UInt8]) -> String {
         let digits = Array("0123456789abcdef")
         var out = ""
-        for word in h {
+        for word in words(message) {
             for shift in stride(from: 28, through: 0, by: -4) {
                 out.append(digits[Int((word >> UInt32(shift)) & 0xf)])
             }

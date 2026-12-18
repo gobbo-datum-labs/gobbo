@@ -177,6 +177,14 @@ class AssistantToolTests(unittest.TestCase):
             unit="Cel", error=0.5, source="noaa.metar",
         )
         self.assertTrue(s["sentence"].endswith("metar:PGUM's temperature of 29.4 Cel ±0.5, per noaa.metar."))
+        self.assertNotIn("vector", s)
+        again = dict(lat=13.48, lon=144.79, time="2026-12-18T03:00:00Z", assignment="metar:PGUM",
+                     metric="temperature", value="29.4", unit="Cel", error=0.5, source="noaa.metar")
+        v1 = mcp_server.make_stamp(**again, include_vector=True)["vector"]
+        v2 = mcp_server.make_stamp(**again, include_vector=True)["vector"]
+        self.assertEqual(len(v1), 512)
+        self.assertEqual(v1, v2)
+        self.assertEqual(v1[10:14], [1.0, 29.4, 1.0, 0.5])
         r = mcp_server.score_forecast(
             13.48, 144.79, "2026-12-18T03:00:00Z", "2026-12-18T02:00:00Z", "callsign:GDL1",
             "ground_speed", 450, 452, unit="kt", forecast_error=5, observed_error=3,

@@ -106,7 +106,7 @@ object Gobbo {
     const val FACT_KIND_ESTIMATE = "estimate"
     private const val MAX_SAFE_INTEGER = 9007199254740991L
 
-    private fun normalizeField(field: String, value: String): String {
+    internal fun normalizeField(field: String, value: String): String {
         val nfc = Normalizer.normalize(value, Normalizer.Form.NFC)
         for (ch in nfc) {
             val code = ch.code

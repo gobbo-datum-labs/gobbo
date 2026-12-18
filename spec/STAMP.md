@@ -42,6 +42,7 @@ A STAMP record carries the five parts plus identity and provenance:
 | `factKind` | yes | no | `raw_measurement`, `derived_measurement`, `estimate`, `label` or `correction` |
 | `stampId` | yes | is the hash | [STAMP_CANONICAL_V2.md](STAMP_CANONICAL_V2.md) |
 | `sentence` | no | no | the rendered sentence (§2) |
+| `vector` | no | no | the STAMP vector: 512 numbers worked out from the record ([STAMP_VECTOR.md](STAMP_VECTOR.md)) |
 
 `datumId` is the constant `gobbo:v1` and is hashed first.
 
@@ -67,6 +68,7 @@ member names are exactly the field names of the table above.
 | `factKind` | string | one of the five values above |
 | `stampId` | string | 64 lowercase hexadecimal characters |
 | `sentence` | string | |
+| `vector` | array of 512 numbers | the STAMP vector, [STAMP_VECTOR.md](STAMP_VECTOR.md) |
 
 - An optional field that is absent is left out or given as `null`; the two
   mean the same.
@@ -205,4 +207,5 @@ fact: a producer MAY publish it as a new STAMP with `factKind`
 ## 6. Conformance
 
 `conformance/stamp-sentence-vectors.json` pins §2 and §4;
-`conformance/estamp-score-vectors.json` pins §5.
+`conformance/estamp-score-vectors.json` pins §5;
+`conformance/stamp-vector-vectors.json` pins the STAMP vector.
