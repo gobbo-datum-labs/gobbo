@@ -10,7 +10,7 @@ the distinction unforgettable.
 ## System A — Gobbo Azimuth & Gobbo Tilt (2TD): the global system
 
 **2TD** (Traverse, Tilt, Distance) describes a displacement in the **fixed
-global ECEF cube axes**. No local frame. No observer. Same formula at the
+global ECEF axes**. No local frame. No observer. Same formula at the
 North Pole, the equator, and everywhere else.
 
 For an ECEF displacement `(dx, dy, dz)`:

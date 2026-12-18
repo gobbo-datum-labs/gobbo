@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 import unittest
 
 from gobbo.core.gobbo import (
@@ -10,7 +13,7 @@ from gobbo.core.gobbo import (
 
 
 class TestGobboLevelMath(unittest.TestCase):
-    def test_level0_root_cube_is_1_million_km(self):
+    def test_level0_root_voxel_is_1_million_km(self):
         center, min_bounds, max_bounds = gobbo_to_ecef(0, 0)
         self.assertEqual(center, (0.0, 0.0, 0.0))
 
@@ -72,7 +75,7 @@ class TestGobboLevelMath(unittest.TestCase):
         self.assertAlmostEqual(max_3[0] - min_3[0], 125_000.0, places=6)
         self.assertEqual(min_3, (-500_000.0, -500_000.0, -500_000.0))
 
-    def test_earth_locked_inside_root_cube(self):
+    def test_earth_locked_inside_root_voxel(self):
         # Earth center (LLA 0,0,0 converted through ECEF) always resolves within root.
         path_int, depth = gobbo_from_lla(0.0, 0.0, 0.0, depth=1)
         self.assertEqual(depth, 1)

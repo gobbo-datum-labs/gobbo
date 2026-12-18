@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """
 gobbo — the Gobbo 9D Voxel Datum with STAMP Technology.
 
@@ -8,7 +11,7 @@ Copyright 2026 Gobbo Datum Labs. Inventor / original technical authorship: Adam 
 Licensed under Apache-2.0; see LICENSE, NOTICE, and ATTRIBUTION.md in the package root.
 """
 
-__version__ = "3.0.1"
+__version__ = "3.1.0"
 
 from gobbo.core.gobbo import (
     GobboError,
@@ -35,6 +38,7 @@ from gobbo.core.gobbo import (
     path_oct_to_path_int,
 )
 from gobbo.core.create_stamp import GobboStampRecord, create_stamp
+from gobbo.core.estamp import EStampError, EStampScore, create_estamp, score_estamp
 from gobbo.core.stamp_canonical import (
     CanonicalStampInputV2,
     StampCanonicalV2Error,
@@ -81,7 +85,9 @@ from gobbo.core.stamp_models import (
     StampSpatial,
 )
 from gobbo.core.stamp_sentence import (
+    ESTAMP_SENTENCE_TEMPLATE,
     STAMP_SENTENCE_TEMPLATE,
+    STAMP_SENTENCE_TEMPLATE_FULL,
     build_gobbo_sentence,
     build_stamp_sentence,
 )
@@ -121,12 +127,18 @@ __all__ = [
     # STAMP minting + canonical identity
     "GobboStampRecord",
     "create_stamp",
+    "EStampError",
+    "EStampScore",
+    "create_estamp",
+    "score_estamp",
     "CanonicalStampInputV2",
     "StampCanonicalV2Error",
     "compute_stamp_id_v2",
     "js_number_string",
     "to_canonical_string_v2",
     "STAMP_SENTENCE_TEMPLATE",
+    "STAMP_SENTENCE_TEMPLATE_FULL",
+    "ESTAMP_SENTENCE_TEMPLATE",
     "build_stamp_sentence",
     "EPSILON_M",
     "MILS_PER_DEGREE_AZIMUTH",

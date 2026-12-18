@@ -2,9 +2,15 @@
 
 **Copyright 2026 Gobbo Datum Labs.** **Gobbo 9D Voxel Datum** with **STAMP Technology** — **inventor: Adam Gobbo.** Licensed under **Apache-2.0**; retain `LICENSE`, `NOTICE`, `ATTRIBUTION.md`, and **`EULA.md`** when redistributing. See `ATTRIBUTION.md` for citation text and goodwill rules.
 
-**Binding supplemental terms:** By **downloading, installing, or using** this package, you agree to **`EULA.md`** (marks, **Permitted Gobbo Designations**, **STAMP** / **STAMP Format** naming). *Delaware counsel should finalize before enforcement.*
+**Binding supplemental terms:** By **downloading, installing, or using** this SDK in any language, you agree to the [Gobbo SDK Supplemental End User License Agreement (`EULA.md`)](https://github.com/gobbo-datum-labs/gobbo/blob/main/EULA.md), which sets the only permitted names for the **Gobbo 9D Voxel Datum** (**Permitted Gobbo Designations**) and the naming of **STAMP**, **STAMP Format** and **E-STAMP**. If you do not agree, do not download or use it.
 
-**Open source:** install from PyPI with `pip install gobbo`. Source and issues live at **[github.com/gobbo-datum-labs/gobbo](https://github.com/gobbo-datum-labs/gobbo)**. Writing STAMPs with this SDK is free; **reading/querying** the hosted Secure Envelope collection remains a paid service on [www.secure-envelope.com](https://www.secure-envelope.com).
+**Open source:** install from PyPI with `pip install gobbo`. Source and issues live at **[github.com/gobbo-datum-labs/gobbo](https://github.com/gobbo-datum-labs/gobbo)**. Writing STAMPs with this SDK is free; **reading/querying** the hosted Gobbo STAMP collection at scale is a paid service of [Gobbo Datum Labs](https://www.gobbodatumlabs.com).
+
+**The standard:** the written specification is in [`spec/`](spec/README.md) and the shared conformance pack every implementation must pass is in [`conformance/`](conformance/README.md).
+
+**Languages:** Python (`pip install gobbo`), TypeScript ([`ts/`](ts)), [Rust](rust), [C](c), [Go](go), [Kotlin](kotlin) and [Swift](swift). Each works out the same Gobbo Voxel from latitude, longitude and altitude, mints the same `stamp_id`, writes the same sentence and scores E-STAMPs the same way; all seven run the same conformance pack on every pull request.
+
+**For AI:** a STAMP server for AI assistants (`pip install "gobbo[mcp]"`, then `gobbo-mcp`), converters from GeoJSON, CSV, ADS-B, GPX, KML, METAR, weather model files (GRIB2, NetCDF), GeoTIFF and LAS, the meaning vector of a STAMP, and give-to-get sharing at coarse Gobbo Voxels. See [`docs/AI_NATIVE.md`](docs/AI_NATIVE.md).
 
 Universal positioning framework for converting spatial data to Gobbo octree paths. "The one datum to rule them all."
 
@@ -25,8 +31,8 @@ dependency-free standard-library Python.
 
 ```bash
 pip install "gobbo[geospatial]"   # pyproj, laspy, rasterio, shapely, mpmath, mgrs — UTM/MGRS + file parsers
+pip install "gobbo[grids]"        # xarray, cfgrib, netCDF4 — weather model and satellite files into STAMPs
 pip install "gobbo[gnss]"         # NumPy — PPP helpers in gobbo.core.gnss
-pip install "gobbo[nav]"          # YOLO / OpenCV — map-scene and nav da3_yolo
 pip install "gobbo[http]"         # requests — GobboClient for hosted /api/stamps/*
 pip install "gobbo[http-strict]"  # requests + pydantic — typed HTTP responses
 ```
@@ -36,7 +42,7 @@ pip install "gobbo[http-strict]"  # requests + pydantic — typed HTTP responses
 A complete beginner-to-formal course is bundled inside the wheel:
 
 - **`gobbo/docs/training/README.md`** — Lessons 0–8: why Gobbo, the nine
-  dimensions, G-Line / H-Plane / N-Line, depth + Sphere-in-Cube, STAMP
+  dimensions, G-Line / H-Plane / N-Line, depth + Sphere-in-Voxel, STAMP
   Technology, a hands-on first-stamp tutorial, 2TD vs GHN angles, the
   identity epoch, and collections.
 - **`gobbo/docs/formal/PRIMER.md`** — faithful condensed formal primer with
@@ -60,7 +66,7 @@ import gobbo
 path_int, depth = gobbo.gobbo_from_lla(40.6413, -73.7781, 4.0, depth=30)
 print(gobbo.path_int_to_path_oct(path_int, depth))
 
-# Honest depth from GPS precision (Sphere-in-Cube rule)
+# Honest depth from GPS precision (Sphere-in-Voxel rule)
 d = gobbo.gobbo_depth_for_precision_lla(40.6413, -73.7781, 4.0, 5.0)
 
 # Mint an immutable STAMP fact (stampv:2 content-addressed id + frozen sentence)
@@ -71,6 +77,23 @@ stamp = gobbo.create_stamp(
 )
 print(stamp.stamp_id)
 print(stamp.sentence)
+# At …@30 at 2025-07-13T22:00:00.000Z, sensor:jfk-roof-1's temperature_c of 22.5, per quickstart.
+
+# A value with its unit and ± error, and a forecast (E-STAMP) scored against it
+seen = gobbo.create_stamp(
+    lat=13.4834, lon=144.7967, alt=10668, precision_m=30,
+    temporal=1797562800000, assignment="callsign:GDL1", metric="ground_speed",
+    point=452, point_unit="kt", point_error=3, source="adsb.lol",
+)
+print(seen.sentence)   # … callsign:GDL1's ground_speed of 452 kt ±3, per adsb.lol.
+forecast = gobbo.create_estamp(
+    lat=13.4834, lon=144.7967, alt=10668, precision_m=30,
+    valid_at=1797562800000, issued_at=1797559200000,
+    assignment="callsign:GDL1", metric="ground_speed",
+    point=450, point_unit="kt", point_error=5, source="gdl.forecast",
+)
+print(forecast.sentence)  # … ground_speed will be 450 kt ±5, per gdl.forecast, issued …
+print(gobbo.score_estamp(forecast, seen).sentence)
 ```
 
 ## Features
@@ -82,7 +105,10 @@ print(stamp.sentence)
   voxel identity across Python / TypeScript / Kotlin / Swift (identity
   epoch v2).
 - **STAMP minting** (`gobbo.create_stamp`) with the frozen `stampv:2`
-  canonical serialization and SHA-256 `stamp_id`.
+  canonical serialization and SHA-256 `stamp_id`. Each STAMP is one checkable
+  sentence: value, unit, ± error and source.
+- **E-STAMP** (`gobbo.create_estamp`, `gobbo.score_estamp`): a forecast is the
+  same sentence in the future tense, scored when the real STAMP arrives.
 - **GHN frame** (`gobbo.gobbo_ghn_basis`, `gobbo.gobbo_ghn_basis_from_ecef`):
   G-Line (ECEF radial) / H-Plane / N-Line (ECEF +Z projected onto the
   H-Plane) local NED basis at a voxel centre or at any ECEF point.
@@ -100,7 +126,7 @@ print(stamp.sentence)
 - Spatial ops: overlap, diff, fuse, distance.
 - CLI entry point: `gobbo` (see `gobbo/core/cli.py`).
 
-## HTTP client (Secure Envelope STAMP API)
+## HTTP client (Gobbo STAMP API)
 
 For calling a deployed API (`/api/stamps/push`, `by-voxel`, E-STAMP routes),
 install the **`http`** extra and use `gobbo.http_client.GobboClient`:
@@ -109,7 +135,8 @@ install the **`http`** extra and use `gobbo.http_client.GobboClient`:
 from gobbo.http_client import GobboClient
 
 client = GobboClient(
-    "https://your-deployment.example",
+    # base_url defaults to https://gobbodatumlabs.com; pass another host
+    # that implements the same /api/stamps/* routes to use it instead.
     bearer_token="...",  # optional for public routes
     api_key="...",       # optional if the server enables x-api-key
 )
@@ -122,25 +149,24 @@ Strict response parsing (Pydantic):
 from gobbo.http_client import GobboClient
 from gobbo.stamp_http_models import parse_by_voxel_response
 
-client = GobboClient("https://example.com", bearer_token="…")
+client = GobboClient(bearer_token="…")
 data = client.get_stamps_by_voxel(path_int="1", depth=10)
 typed = parse_by_voxel_response(data)
 ```
 
-TypeScript equivalents: npm **`gobbo-stamp-sdk`** (HTTP) and
-**`gobbo-datum-ts-sdk`** (canonical `path_int` / STAMP math). Method parity
-is checked in CI (`scripts/sdk-http-surface.json`, `npm run check:sdk-parity`).
+
 
 ## Deterministic STAMP utilities
 
-**`fact_kind` (B.12)** must be one of: `raw_measurement`,
+**`fact_kind`** must be one of: `raw_measurement`,
 `derived_measurement`, `estimate`, `label`, `correction` — same as the hosted
 API schema. Defaults use `raw_measurement`.
 
 - `gobbo.core.stamp_models` — `StampSpatial`, `StampFact`,
   `StampInteractionRow`, `FACT_KIND_*` literals
 - `gobbo.core.stamp_sentence` — frozen canonical sentence builder
-  (`At {voxel}@{depth} at {timeIso}, {assignment}'s {metric} of {value}.`)
+  (`At {voxel}@{depth} at {timeIso}, {assignment}'s {metric} of {value}[ ±{error}][, per {source}].`)
+- `gobbo.core.estamp` — `create_estamp` (the future tense) and `score_estamp`
 - `gobbo.core.stamp_canonical` — frozen `stampv:2` serialization +
   `compute_stamp_id_v2`
 - `gobbo.core.stamp_interactions` — `compute_delta_t_seconds`,
@@ -155,7 +181,7 @@ gobbo stamp-sentence --path-int 123 --depth 10 --temporal "2026-04-12T10:11:12Z"
 ## Tests and conformance
 
 Golden-vector conformance (identity epoch v2 + `stampv:2`, GHN basis incl.
-the pole fallback, Sphere-in-Cube, 2TD, segment traversal) and the full test
+the pole fallback, Sphere-in-Voxel, 2TD, segment traversal) and the full test
 suite run under the stdlib runner:
 
 ```bash
@@ -163,7 +189,9 @@ python3 -m unittest discover -s tests
 ```
 
 `pytest` also collects the same files (`python3 -m pytest tests`) but is not
-required. Fixture-backed tests skip automatically outside the monorepo.
+required. The golden vectors come from the shared conformance pack in
+[`conformance/`](conformance/README.md), the same files every language
+implementation is tested against.
 The HTTP-client tests need the `http` / `http-strict` extras (`requests`,
 `pydantic`) and skip when they are not installed; the UTM/MGRS round-trip
 tests need the geospatial extra (`pip install "gobbo[geospatial]"`).
@@ -175,11 +203,12 @@ tests need the geospatial extra (`pip install "gobbo[geospatial]"`).
 | `gobbo/docs/training/` | Lessons 0–8 — full beginner-to-formal course |
 | `gobbo/docs/formal/PRIMER.md` | Formal primer → frozen specs bridge |
 | `gobbo/examples/` | Runnable training example scripts |
+| `spec/` | The Gobbo STAMP Standard: STAMP, `stampv:2`, exact datum transform |
+| `conformance/` | Shared conformance pack (golden vectors for every language) |
+| `ts/`, `rust/`, `c/`, `go/`, `kotlin/`, `swift/` | The other language SDKs |
 | `docs/PAIRWISE_LINES_AND_ENRICHMENTS.md` | Pairwise lines, §7 encoding, E-STAMP linear model, parent/child means |
-| `gobbo/PRD.md` | Product requirements (historical MVP scope) |
 | `gobbo/core/gobbo.py` | Octree path generation, converters, spatial ops |
 | `gobbo/core/gobbo_exact.py` | Exact fixed-point identity core (epoch v2) |
-| `gobbo/core/requirements.txt` | Optional geospatial stack |
 
 ## License and attribution
 
@@ -191,9 +220,3 @@ tests need the geospatial extra (`pip install "gobbo[geospatial]"`).
 The Apache-2.0 license keeps the SDK open source and broadly adoptable, while
 `NOTICE` and `TRADEMARKS.md` preserve clear attribution to Gobbo Datum and
 Gobbo Datum Labs and protect against misleading branding.
-
-## Pro download
-
-Subscribers can also download this SDK from the Secure Envelope dashboard
-(authenticated **Download ZIP**). The archive matches the tracked
-`content/sdk/gobbo-datum-sdk` tree in the product repository.

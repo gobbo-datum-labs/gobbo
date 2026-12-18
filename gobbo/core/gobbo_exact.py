@@ -4,13 +4,13 @@
 
 """Gobbo Datum identity epoch v2 — exact fixed-point transform core (Python port).
 
-NORMATIVE SPEC: docs/spec/GOBBO_DATUM_V2_EXACT_TRANSFORM.md (monorepo).
-Reference implementation: packages/gobbo-datum-ts-sdk/src/gobbo-exact.ts.
+NORMATIVE SPEC: spec/GOBBO_DATUM_V2_EXACT_TRANSFORM.md.
+Reference implementation: ts/src/gobbo-exact.ts.
 
 This module is a clean port of the frozen v2 algorithms: the rounding rule,
 float64 canonicalization, deterministic sin/cos/sqrt, the LLA→ECEF operation
 order, the picometer quantum, the pm voxel encode/decode, and the
-sphere-in-cube containment law. Every function here MUST reproduce the
+Sphere-in-Voxel containment law. Every function here MUST reproduce the
 TypeScript reference bit-for-bit (see tests/test_golden_vectors.py); changing
 anything is an identity-epoch break.
 
@@ -297,7 +297,7 @@ def lla_to_ecef_fx_trace(lat_fx: int, lon_fx: int, alt_fx: int) -> Dict[str, int
     """FROZEN OPERATION ORDER (spec §7), returning every intermediate.
 
     Keys use the golden-fixture names (``phiFx`` … ``zFx``) so ports can be
-    verified step by step against ``lib/__tests__/fixtures/gobbo-golden-vectors.json``."""
+    verified step by step against ``conformance/gobbo-golden-vectors.json``."""
     lat = clamp_lat_fx(lat_fx)
     lon = normalize_lon_fx(lon_fx)
     phi = deg_fx_to_rad_fx(lat)
@@ -355,9 +355,9 @@ def lla_strings_to_ecef_pm(lat: str, lon: str, alt: str) -> Tuple[int, int, int]
 # Picometer voxel core (spec §8)
 # ---------------------------------------------------------------------------
 
-#: Root cube edge in picometers: 10^9 m = 10^21 pm. FROZEN.
+#: Root Gobbo Voxel edge in picometers: 10^9 m = 10^21 pm. FROZEN.
 ROOT_PICOMETERS = 10 ** 21
-#: Gobbo offset (cube center) in picometers: 5·10^20 pm = 5·10^8 m. FROZEN.
+#: Gobbo offset (root centre) in picometers: 5·10^20 pm = 5·10^8 m. FROZEN.
 GOBBO_OFFSET_PM = 5 * 10 ** 20
 #: Maximum octree depth (frozen; unchanged from v1).
 MAX_DEPTH_PM = 60
@@ -372,7 +372,7 @@ def ecef_pm_to_gobbo_pm(x_pm: int, y_pm: int, z_pm: int) -> Tuple[int, int, int]
         gx < 0 or gy < 0 or gz < 0
         or gx >= ROOT_PICOMETERS or gy >= ROOT_PICOMETERS or gz >= ROOT_PICOMETERS
     ):
-        raise ValueError("Point outside Gobbo cube")
+        raise ValueError("Point outside the root Gobbo Voxel")
     return gx, gy, gz
 
 
@@ -400,10 +400,10 @@ def max_pm_exclusive(index: int, depth: int) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Sphere-in-cube = the encoder's own formula (spec §9)
+# Sphere-in-Voxel = the encoder's own formula (spec §9)
 # ---------------------------------------------------------------------------
 
-#: Sphere-in-cube margin: 1.15·r as the exact integer form ceil_div(23·r, 20). FROZEN.
+#: Sphere-in-Voxel margin: 1.15·r as the exact integer form ceil_div(23·r, 20). FROZEN.
 CONTAINMENT_MARGIN_NUM = 23
 CONTAINMENT_MARGIN_DEN = 20
 
@@ -436,7 +436,7 @@ def deepest_candidate_depth(r_pm: int) -> int:
 def choose_depth_for_precision_pm(
     gx_pm: int, gy_pm: int, gz_pm: int, precision_meters: float
 ) -> int:
-    """Sphere-in-cube depth selection (spec §9.3, normative): deepest d such
+    """Sphere-in-Voxel depth selection (spec §9.3, normative): deepest d such
     that on every axis floor((p−r)·2^d/10^21) == floor((p+r)·2^d/10^21).
     Because the containment test IS the encode formula, containment can never
     disagree with encoding (theorem, spec §9.4). Returns 0 as root fallback."""

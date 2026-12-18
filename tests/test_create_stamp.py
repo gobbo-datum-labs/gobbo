@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Tests for gobbo.create_stamp — one-call mint (voxel + stampv:2 id + sentence)."""
 
 import unittest
@@ -71,14 +74,14 @@ class TestCreateStamp(unittest.TestCase):
         self.assertEqual(
             s.sentence,
             f"At {s.path_oct}@30 at 2025-07-13T22:00:00.000Z, "
-            "sensor:jfk-roof-1's temperature_c of 22.5.",
+            "sensor:jfk-roof-1's temperature_c of 22.5, per tests.",
         )
 
     def test_point_uses_js_number_rule(self):
         s = gobbo.create_stamp(**{**KW, "point": 100.0})
         self.assertEqual(s.point, "100")  # never "100.0"
 
-    def test_precision_m_uses_sphere_in_cube(self):
+    def test_precision_m_uses_sphere_in_voxel(self):
         kw = {k: v for k, v in KW.items() if k != "depth"}
         fine = gobbo.create_stamp(precision_m=0.02, **kw)
         coarse = gobbo.create_stamp(precision_m=50.0, **kw)

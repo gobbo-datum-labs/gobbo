@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Typed STAMP models for deterministic Gobbo workflows."""
 
 from __future__ import annotations
@@ -5,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-# B.12 — must match `lib/stamp-canonical.ts` and `db/schema/stamps-schema.ts` fact_kind enum.
+# Fact kinds (spec/STAMP.md §1); the same five values in every implementation.
 FACT_KIND_RAW_MEASUREMENT = "raw_measurement"
 FACT_KIND_DERIVED_MEASUREMENT = "derived_measurement"
 FACT_KIND_ESTIMATE = "estimate"
@@ -48,6 +51,15 @@ class StampFact:
     stamp_id: Optional[str] = None
     fact_kind: str = DEFAULT_FACT_KIND
     source_refs: Optional[str] = None
+    #: Unit of ``point`` and ``point_error`` (UCUM code recommended, e.g. ``"[kn_i]"``
+    #: or a plain label such as ``"kt"``). Not hashed.
+    point_unit: Optional[str] = None
+    #: One-sigma (±) uncertainty of ``point``, in ``point_unit``. Not hashed.
+    point_error: Optional[float] = None
+    #: Producer label (the hashed ``source`` field); rendered as "per {source}".
+    source: Optional[str] = None
+    #: For an E-STAMP (``fact_kind`` ``estimate``): when the forecast was issued.
+    issued_at: Optional[str] = None
 
 
 @dataclass(frozen=True)

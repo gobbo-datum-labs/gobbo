@@ -2,6 +2,17 @@ cff-version: 1.2.0
 title: "gobbo — Gobbo 9D Voxel Datum with STAMP Technology"
 message: "If you use this software, cite Gobbo Datum Labs and inventor Adam Gobbo; see ATTRIBUTION.md."
 type: software
+abstract: >-
+  The Gobbo 9D Voxel Datum is a hierarchical three-dimensional grid on WGS 84
+  Earth-centred, Earth-fixed coordinates: a root Gobbo Voxel centred on the
+  Earth is halved on each axis to depth 60, and an exact integer transform
+  gives every point the same Gobbo Voxel address on every machine. A Gobbo
+  STAMP is one immutable fact placed in a Gobbo Voxel (where, when, subject,
+  metric, value) with a content-derived identifier and a fixed sentence form;
+  an E-STAMP is the same record as a forecast that can be scored against the
+  observation. This software implements the published standard in Python,
+  TypeScript, Rust, C, Go, Kotlin and Swift, all held to one shared set of
+  conformance vectors.
 authors:
   - family-names: Gobbo
     given-names: Adam
@@ -10,8 +21,8 @@ authors:
 repository-code: "https://github.com/gobbo-datum-labs/gobbo"
 url: "https://github.com/gobbo-datum-labs/gobbo"
 license: "Apache-2.0"
-version: "3.0.1"
-date-released: "2026-07-14"
+version: "3.1.0"
+date-released: "2026-12-18"
 keywords:
   - gobbo
   - gobbo-9d-voxel-datum

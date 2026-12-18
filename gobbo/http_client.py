@@ -1,6 +1,7 @@
 """
 Canonical Python HTTP client for **STAMP ingestion** and **E-STAMP** APIs
-(`/api/stamps/*` on Secure Envelope–compatible hosts).
+(`/api/stamps/*` on the Gobbo STAMP API, default host
+``https://gobbodatumlabs.com``, or any host that implements the same routes).
 
 Copyright 2026 Gobbo Datum Labs. **Gobbo 9D Voxel Datum** · **STAMP Technology**.
 Inventor: Adam Gobbo. SPDX-License-Identifier: Apache-2.0. See NOTICE and ATTRIBUTION.md.
@@ -24,7 +25,7 @@ dicts** unless you catch ``requests.HTTPError``.
 from __future__ import annotations
 
 import uuid
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Sequence
 
 try:
     import requests
@@ -36,12 +37,17 @@ except ImportError:  # pragma: no cover
     Retry = None  # type: ignore
 
 
+#: The Gobbo STAMP API run by Gobbo Datum Labs. Pass ``base_url`` to use any
+#: other host that implements the same ``/api/stamps/*`` routes.
+DEFAULT_BASE_URL = "https://gobbodatumlabs.com"
+
+
 class GobboClient:
-    """Maps to Next.js `/api/stamps/*` routes (push, public reads, authenticated E-STAMP)."""
+    """Client for the ``/api/stamps/*`` routes (push, public reads, authenticated E-STAMP)."""
 
     def __init__(
         self,
-        base_url: str,
+        base_url: str = DEFAULT_BASE_URL,
         bearer_token: Optional[str] = None,
         api_key: Optional[str] = None,
         *,
@@ -164,6 +170,50 @@ class GobboClient:
             params["offset"] = offset
         r = sess.get(
             f"{self.base_url}/api/stamps/by-voxel",
+            params=params,
+            headers=self._headers(json_body=False),
+            timeout=self._timeout,
+        )
+        r.raise_for_status()
+        return r.json()
+
+    def get_public_stamps(
+        self,
+        voxels: Sequence[str],
+        *,
+        kind: str = "observed",
+        t0_ms: Optional[int] = None,
+        t1_ms: Optional[int] = None,
+        metric: Optional[str] = None,
+        series: bool = False,
+        limit: Optional[int] = None,
+    ) -> Any:
+        """GET ``/api/stamps/public``: public STAMPs in and around Gobbo Voxels.
+
+        ``voxels`` is one to eight ``pathOct`` addresses of one depth (18 to
+        26). The answer holds every public STAMP whose Gobbo Voxel is one of
+        them, lies inside one, or contains one. ``kind`` is ``observed`` or
+        ``forecast`` (E-STAMPs). With no times the host answers with the last
+        six hours (observed) or the next 24 hours (forecast). ``series=True``
+        returns every STAMP in the window instead of one per subject, metric
+        and Gobbo Voxel. No key is needed.
+        """
+        paths = [str(v).strip() for v in voxels if str(v).strip()]
+        if not paths:
+            raise ValueError("voxels must name at least one Gobbo Voxel (pathOct)")
+        params: Dict[str, Any] = {"voxels": ",".join(paths), "kind": kind}
+        if t0_ms is not None:
+            params["t0"] = int(t0_ms)
+        if t1_ms is not None:
+            params["t1"] = int(t1_ms)
+        if metric:
+            params["metric"] = metric
+        if series:
+            params["series"] = "1"
+        if limit is not None:
+            params["limit"] = int(limit)
+        r = self._get_session().get(
+            f"{self.base_url}/api/stamps/public",
             params=params,
             headers=self._headers(json_body=False),
             timeout=self._timeout,

@@ -1,8 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Cross-platform golden-vector parity for the Gobbo 9D Voxel Datum
 (gobbo:v1, identity epoch 2 — exact fixed-point transform + picometer core).
 
 Asserts the Python SDK reproduces the shared fixture generated from the
-reference TypeScript SDK (scripts/generate-gobbo-golden-vectors.ts) EXACTLY:
+reference TypeScript implementation EXACTLY:
 
 - exact LLA -> ECEF integer picometers (bit-identical)
 - the full fixed-point intermediate trace (fxTrace) for the trace points
@@ -11,12 +14,11 @@ reference TypeScript SDK (scripts/generate-gobbo-golden-vectors.ts) EXACTLY:
 - pm-exact half-open voxel bounds and the centre-doctrine centre
   (seam point where all eight children meet, ECEF pm — bit-identical)
 - float decode bounds at millimeter precision
-- Sphere-in-Cube depth selection (1.15 margin)
+- Sphere-in-Voxel depth selection (1.15 margin)
 - 2TD (Gobbo Azimuth / Gobbo Tilt / distance) for the ECEF displacement pairs
 
 Stdlib only: runs under plain ``python3 -m unittest`` (pytest also collects it).
-Skipped outside the monorepo (the fixture lives at
-lib/__tests__/fixtures/gobbo-golden-vectors.json).
+The fixture is the shared conformance pack: conformance/gobbo-golden-vectors.json.
 """
 
 from __future__ import annotations
@@ -46,8 +48,8 @@ from gobbo.core.pairwise_stamp import (
     gobbo_tilt_deg,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[4]
-_GOLDEN = _REPO_ROOT / "lib" / "__tests__" / "fixtures" / "gobbo-golden-vectors.json"
+#: Shared conformance pack (every language tests against these same files).
+_GOLDEN = Path(__file__).resolve().parents[1] / "conformance" / "gobbo-golden-vectors.json"
 
 _FX_TRACE_KEYS = (
     "phiFx",
@@ -65,7 +67,7 @@ _FX_TRACE_KEYS = (
 )
 
 
-@unittest.skipUnless(_GOLDEN.exists(), "monorepo golden fixture not available")
+@unittest.skipUnless(_GOLDEN.exists(), "conformance pack not present")
 class TestGoldenVectors(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -139,9 +141,9 @@ class TestGoldenVectors(unittest.TestCase):
                 self.assertEqual(f"{min_m[0] + CENTER_METERS:.3f}", b["minGx"], f"{p['name']} depth={depth}")
                 self.assertEqual(f"{max_m[0] + CENTER_METERS:.3f}", b["maxGx"], f"{p['name']} depth={depth}")
 
-    def test_sphere_in_cube_depth_selection(self):
+    def test_sphere_in_voxel_depth_selection(self):
         for p in self.fixture["points"]:
-            for case in p["sphereInCube"]:
+            for case in p["sphereInVoxel"]:
                 depth = gobbo_depth_for_precision_lla(p["lat"], p["lon"], p["alt"], case["radiusM"])
                 self.assertEqual(depth, case["depth"], f"{p['name']} r={case['radiusM']}")
 

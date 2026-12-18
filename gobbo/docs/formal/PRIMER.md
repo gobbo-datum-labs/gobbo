@@ -11,14 +11,14 @@ a frozen spec could be read differently, **the frozen spec wins**.
 |-------|--------------------|
 | Formal geometry, GHN frame, 2TD, STAMP placement | `docs/GOBBO_9D_FORMAL_GEOMETRY_AND_STAMP_PLACEMENT.md` |
 | Octree, `pathInt`, encoding pipeline | `docs/GOBBO_9D_VOXEL_FORMULA.md` |
-| Exact transform, Identity Epoch v2 | `docs/spec/GOBBO_DATUM_V2_EXACT_TRANSFORM.md` |
-| STAMP semantics + immutability | `docs/STAMP_CONCEPT.md` |
-| STAMP canonical serialization `stampv:2` | `docs/spec/STAMP_CANONICAL_V2.md` |
+| Exact transform, Identity Epoch v2 | `spec/GOBBO_DATUM_V2_EXACT_TRANSFORM.md` |
+| STAMP semantics + immutability | `spec/STAMP.md` |
+| STAMP canonical serialization `stampv:2` | `spec/STAMP_CANONICAL_V2.md` |
 | 2TD (Traverse/Tilt/Distance) | `docs/GOBBO_TRAVERSE_TILT_DISTANCE.md` |
 | STAMP origination doctrine | `docs/STAMP_ORIGINATION_DOCTRINE.md` |
 
-Conformance fixtures: `lib/__tests__/fixtures/gobbo-golden-vectors.json`
-(identity epoch 2) and `lib/__tests__/fixtures/stamp-canonical-v2-vectors.json`.
+Conformance fixtures: `conformance/gobbo-golden-vectors.json`
+(identity epoch 2) and `conformance/stamp-canonical-v2-vectors.json`.
 A port that reproduces every integer in those fixtures is conformant; one
 that deviates on any integer is not.
 
@@ -26,7 +26,7 @@ that deviates on any integer is not.
 
 ## 1. The datum (`gobbo:v1`)
 
-- Root cube: edge L = 10⁹ m, ECEF-axis-aligned, centered at the ECEF origin.
+- Root Gobbo Voxel: edge L = 10⁹ m, ECEF-axis-aligned, centered at the ECEF origin.
 - Gobbo grid: `G = ECEF + 5·10⁸ m` per axis (offset only; no rotation).
 - Octree: each cell splits into 8 children; label
   `(x_bit << 2) | (y_bit << 1) | z_bit ∈ {0..7}`; depth d ∈ [0, 60].
@@ -108,7 +108,7 @@ point at scale FX = 10³⁰, with ONE frozen rounding rule
 4. **Encode**: per axis `index(gPm, d) = floorDiv(gPm · 2^d, 10²¹)`, clamped
    to [0, 2^d); indices interleave into pathOct/pathInt. Exact bounds:
    `minPm(i,d) = ceilDiv(i·10²¹, 2^d)`, half-open.
-5. **Sphere-in-Cube (Law A.12)**: margin radius
+5. **Sphere-in-Voxel (Law A.12)**: margin radius
    `r_pm = ceilDiv(23·p_fx, 20·10¹⁸)` (the exact 1.15 factor); selected
    depth = the deepest d where `index(gPm−r, d) == index(gPm+r, d)` on every
    axis. Because the containment predicate IS the encode formula on the
@@ -162,13 +162,13 @@ A port is conformant iff it reproduces, bit-for-bit:
 
 1. the golden voxel vectors (every `ecefPm` integer, every `fxTrace`
    intermediate, every `pathOct`/`pathInt`, pm bounds, child-7 centers,
-   sphere-in-cube depths), and
+   Sphere-in-Voxel depths), and
 2. the `stampv:2` vectors (canonical bytes and SHA-256 digests, including
    the NFC pair, the emoji byte-length case, and the mandatory rejections).
 
 Reference implementation: the TypeScript SDK
-(`packages/gobbo-datum-ts-sdk`). This Python package is a verified port and
-carries the same fixtures in its test suite.
+(`ts/`). This Python package is a verified port and
+carries the same conformance pack (`conformance/`) in its test suite.
 
 ---
 

@@ -37,7 +37,7 @@ floating-point from every step that determines identity:
    frozen Taylor-series recipe (and `sqrt` by integer Newton iteration) —
    the platform's math library is never consulted on the identity path.
 3. **Coordinates land on a picometer grid.** The final position is an
-   integer count of **picometers** (10⁻¹² m). The root cube is 10²¹ pm, so
+   integer count of **picometers** (10⁻¹² m). The root Gobbo Voxel is 10²¹ pm, so
    even the deepest voxels (depth 60, ~0.87 nm) are ~870 grid units across —
    the grid always out-resolves the voxels.
 4. **The encode formula is one exact integer expression** —

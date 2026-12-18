@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Deterministic STAMP interaction row calculators."""
 
 from __future__ import annotations

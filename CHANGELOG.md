@@ -4,6 +4,161 @@ All notable changes to the `gobbo` Python package are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed — the supplemental terms are final
+
+- `EULA.md` is version 1.1, effective 18 December 2026, adopted by Gobbo
+  Datum Labs, a Wyoming corporation. It names the SDK as it is published
+  today, in every language. The permitted names and the STAMP naming rules
+  are unchanged.
+- The terms are governed by the laws of the State of Wyoming, with the state
+  courts of Wyoming and the United States District Court for the District of
+  Wyoming as the venue.
+- The terms now travel inside the Python wheel, the npm package, the Rust
+  crate and the JVM jar, and each language's README names them at the top.
+
+### Added — the datum in every language
+
+- **Rust, C, Go, Kotlin and Swift now work out the Gobbo Voxel from latitude,
+  longitude and altitude**, the same exact integer transform as Python and
+  TypeScript, at every depth to 60. Each also gives the exact bounds and
+  centre of a Gobbo Voxel, the depth that holds a given precision, the GHN
+  frame, Gobbo Azimuth and Tilt, and the Gobbo Voxels a straight segment
+  passes through.
+- All seven languages now pass the whole conformance pack (Datum level) on
+  every pull request. C reaches the datum through the Rust library.
+- Release workflows for crates.io and Maven Central, and one for the Go and
+  Swift version tags.
+
+### Added — more formats into STAMPs
+
+- `gobbo.convert` now also reads **GPX** tracks and waypoints, **KML**
+  placemarks and tracks, raw **METAR** reports, any latitude / longitude
+  **grid**, weather model and satellite files opened with xarray (**GRIB2**,
+  **NetCDF**), **GeoTIFF** rasters and **LAS / LAZ** point clouds.
+- A grid or dataset that is valid after it was issued becomes E-STAMPs, so a
+  forecast file can be scored against what was later observed.
+- The STAMP server for AI assistants takes `gpx`, `kml` and `metar` in
+  `convert_to_stamps`.
+- New optional group `gobbo[grids]` (xarray, netCDF4, cfgrib).
+
+### Added — the hosted STAMP server for AI
+
+- **`https://gobbo-stamp-mcp.vercel.app/mcp`**: the STAMP server for AI assistants,
+  run by Gobbo Datum Labs, free and with no sign-in.
+- `gobbo-mcp --http` takes `--host` and `--port` (or `PORT`), and
+  `gobbo.mcp_server.create_http_app()` returns the server as an ASGI app in
+  which each request stands alone, so it can run as a serverless function.
+  It answers POST only: with no session there is no event stream to hold open.
+  `requests_per_minute` limits how many requests one address may send.
+- `deploy/vercel/` holds the three files the hosted server is deployed from,
+  and `tools/check_hosted_server.py` connects to it as an assistant would.
+- `GobboClient.get_public_stamps` reads the public STAMP collection.
+
+### Changed
+
+- `get_stamps` now reads the public STAMP collection: live NOAA, NWS and FAA
+  weather around a place, each as a STAMP sentence with its source. It looks
+  in the block of Gobbo Voxels nearest the place instead of one exact Gobbo
+  Voxel, returns the newest STAMP per subject and metric, takes
+  `forecast=true` for E-STAMPs and `series=true` for every STAMP in a window,
+  and its default depth is 18 (about 3.8 km). Times are read as times.
+- `get_stamps` tells any STAMP about a time still to come in the future
+  tense, as an E-STAMP, and passes on `live` and `note` when the answer was
+  read from the source at the time of asking.
+- The public STAMP collection now answers for any place: where it holds
+  nothing, it reads NOAA at the time of asking (airport weather reports
+  within 50 NM worldwide, the hourly NWS forecast in the United States).
+  `tools/check_hosted_server.py` reads such a place too.
+
+## [3.1.0]
+
+### Added — the finished sentence
+
+- **Value error, unit and source in the sentence.** `create_stamp` takes
+  `point_error` (one-sigma, ±) beside `point_unit`, and the sentence now
+  reads `… ground_speed of 452 kt ±3, per adsb.lol.` `StampFact` carries
+  `point_unit`, `point_error`, `source` and `issued_at`. A sentence with no
+  error and no source is unchanged. None of this changes any `stamp_id`.
+- **E-STAMP is the future tense of the same sentence.**
+  `gobbo.create_estamp(valid_at=…, issued_at=…)` mints a forecast in the
+  same shape as the STAMP it predicts (`fact_kind` `estimate`):
+  `… ground_speed will be 450 kt ±5, per gdl.forecast, issued …`.
+- **Scoring.** `gobbo.score_estamp(estamp, observed)` returns the error,
+  lead time, combined ±, z and whether the forecast's ± held, with a
+  one-sentence result. It refuses pairs that are not the same place, time,
+  subject, metric and unit.
+- **TypeScript SDK in this repository (`ts/`, npm package `gobbo`).** The
+  same datum, `stamp_id`, sentence, E-STAMP and scoring as Python, held to
+  the same `conformance/` pack in CI. A publish workflow for npm is included.
+- CLI: `gobbo stamp-sentence` takes `--point-unit`, `--point-error`,
+  `--source`, `--issued-at`.
+- Spec: `spec/STAMP.md` §2, §4, §5. Conformance:
+  `stamp-sentence-vectors.json`, `estamp-score-vectors.json`.
+
+### Added — for AI
+
+- **STAMP server for AI assistants** (`pip install "gobbo[mcp]"`, command
+  `gobbo-mcp`): a Model Context Protocol server with seven read-only tools
+  (`locate`, `voxel_info`, `make_stamp`, `score_forecast`, `vector_between`,
+  `convert_to_stamps`, `get_stamps`).
+- **Converters** (`gobbo.convert`): GeoJSON points, CSV rows and ADS-B
+  `aircraft.json` into STAMPs, one per value.
+- **The two vectors of a STAMP** (`gobbo.meaning`): the geometric vector
+  between Gobbo Voxel centres and the meaning vector from the sentence, with
+  the embedding function supplied by the caller.
+- **Give-to-get** (`gobbo.contribute`): `coarsen_stamp` shares a STAMP at a
+  coarse Gobbo Voxel without the original coordinates; `prepare_contribution`
+  puts the contributor's name on every STAMP.
+- Guide: `docs/AI_NATIVE.md`.
+
+### Added — more languages
+
+- **Rust, C, Go, Kotlin and Swift.** Each mints the same `stamp_id`, writes
+  the same STAMP sentence (and E-STAMP future tense) and scores an E-STAMP the
+  same way as Python and TypeScript, and each runs the shared `conformance/`
+  pack on every pull request. C is a header (`c/gobbo.h`) over the Rust
+  library and covers `stamp_id` and the sentence. These five take the Gobbo
+  Voxel address as input; computing it from latitude and longitude is in
+  Python and TypeScript today.
+- The standard now has its own version (`spec/README.md`, 1.0) and change
+  list, and the conformance pack names two levels: STAMP and Datum.
+
+### Changed
+
+- `create_stamp(...).sentence` now ends with `, per {source}`.
+- `build_gobbo_sentence` formats a numeric Point with the frozen number
+  rule (same digits as before for ordinary values).
+
+### Removed
+
+- The `nav` package, the `map-scene` CLI command and the `nav` extra, with the
+  two bundled object-detection model files they loaded. Their licence was not
+  compatible with Apache-2.0.
+- The demo video and its script, the unused `us_cities` data and
+  `gobbo_frames` images, the old PRD, `gobbo/core/tests.py` and
+  `gobbo/core/requirements.txt` (use the `geospatial` extra instead).
+
+### Added
+
+- **The written standard** in `spec/`: `STAMP.md`, `STAMP_CANONICAL_V2.md`
+  and `GOBBO_DATUM_V2_EXACT_TRANSFORM.md`.
+- **The shared conformance pack** in `conformance/`: golden voxel vectors,
+  `stampv:2` vectors and segment-traversal vectors. The tests that read them
+  now run in every checkout instead of skipping.
+- `gobbo.http_client.DEFAULT_BASE_URL` (`https://gobbodatumlabs.com`);
+  `GobboClient()` needs no URL for the Gobbo STAMP API.
+- CI runs the test suite on every pull request.
+
+### Changed
+
+- Wording: every Gobbo Voxel is called a Gobbo Voxel, and the depth rule is
+  **Sphere-in-Voxel**. In the golden vectors the key is `sphereInVoxel`.
+- Conformance STAMP sources are neutral producer labels; their `stamp_id`s
+  were regenerated from the reference implementation.
+- Line endings are LF everywhere.
+
 ## [3.0.1]
 
 ### Changed (breaking) — centre doctrine
@@ -61,7 +216,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added (public API)
 
 - `gobbo.create_stamp()` — one-call mint: LLA → voxel (fixed depth or
-  Sphere-in-Cube via `precision_m`) → `stampv:2` `stamp_id` → frozen
+  Sphere-in-Voxel via `precision_m`) → `stampv:2` `stamp_id` → frozen
   sentence; returns the immutable `GobboStampRecord`.
 - Top-level re-exports for the datum core (`gobbo_from_lla`,
   `gobbo_to_ecef`, `gobbo_to_lla`, `gobbo_ghn_basis`, `gobbo_voxel_to_ned`,
@@ -76,7 +231,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `round_div`, exact float64 canonicalization (`struct` bit extraction),
   deterministic Taylor sin/cos + integer Newton sqrt, the frozen LLA→ECEF
   operation order at FX = 10^30, the picometer quantum, THE encode formula,
-  pm-exact half-open bounds, and the sphere-in-cube containment law.
+  pm-exact half-open bounds, and the Sphere-in-Voxel containment law.
   Bit-identical to the TypeScript reference (`gobbo-exact.ts`) and the Kotlin
   port (`GobboExact.kt`) — verified by the shared golden-vector fixture.
 - **Voxel identity no longer uses pyproj or platform libm.** `gobbo_from_lla`,
@@ -101,7 +256,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `gobbo_min_max_pm(path_int, depth)` — pm-exact half-open voxel bounds.
 - `gobbo_center_ecef_pm(path_int, depth)` — centre-doctrine center (seam point where all eight children meet).
 - `gobbo_depth_for_precision_lla(lat, lon, alt, precision_meters)` — full
-  exact sphere-in-cube pipeline from LLA (matches TS `computeGobboHigh`).
+  exact Sphere-in-Voxel pipeline from LLA (matches TS `computeGobboHigh`).
 - `pairwise_stamp.ecef_offset_to_traverse_tilt_distance` — 2TD triple with the
   TS reference degenerate-input conventions.
 - `lla_to_ecef_display_m` — float64 display transform (explicitly non-identity).
@@ -113,7 +268,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   method (round half-up to mm, one floor per axis) instead of float-kilometer
   repeated halving. pathInts now match the TS SDK/Kotlin at every depth
   through 60.
-- **Exclusive upper bound** at the cube edge and every cell edge (half-open
+- **Exclusive upper bound** at the root edge and every cell edge (half-open
   `[min, max)` per axis, Law A.19). Previously the upper edge was inclusive.
 - **Depth 0 accepted** by the legacy encoders (root voxel); previously the
   minimum depth was 1.
@@ -128,7 +283,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `gobbo_to_ecef_meters(path_int, depth)` — exact decode in meters.
-- `gobbo_depth_for_precision(x, y, z, precision_meters)` — Sphere-in-Cube
+- `gobbo_depth_for_precision(x, y, z, precision_meters)` — Sphere-in-Voxel
   depth selection (Law A.12, 1.15 containment margin), matching TS
   `computeGobboHigh`.
 

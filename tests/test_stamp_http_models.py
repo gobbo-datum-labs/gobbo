@@ -1,6 +1,14 @@
-"""Pydantic response models (requires pydantic; CI installs it for this test)."""
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
+"""Pydantic response models. Needs the ``http-strict`` extra (``pydantic``); skipped without it."""
 
 import unittest
+
+try:
+    import pydantic  # noqa: F401
+except ImportError:  # pragma: no cover
+    raise unittest.SkipTest('pydantic not installed (pip install "gobbo[http-strict]")')
 
 from gobbo.stamp_http_models import (
     ByVoxelOk,

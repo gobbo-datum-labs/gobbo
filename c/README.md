@@ -1,0 +1,34 @@
+# Gobbo for C
+
+> **Terms:** by downloading, installing or using this SDK you agree to the [Gobbo SDK Supplemental End User License Agreement](https://github.com/gobbo-datum-labs/gobbo/blob/main/EULA.md), which sets the permitted Gobbo names and the naming of STAMP, STAMP Format and E-STAMP. The code is licensed under Apache-2.0.
+
+`gobbo.h` gives C, C++ and any language with a C foreign-function interface
+the same Gobbo Voxel address, the same `stamp_id` and the same STAMP sentence
+as every other Gobbo SDK. It
+is the C interface to the Rust library in [`../rust`](../rust).
+
+```sh
+cd ../rust && cargo build --release     # builds libgobbo.a and libgobbo.so
+cc -I. your_program.c ../rust/target/release/libgobbo.a -lpthread -ldl -lm
+```
+
+```c
+#include "gobbo.h"
+
+double err = 3;
+char *s = gobbo_stamp_sentence("52", NULL, 22, "1797562800000", "callsign:GDL1",
+                               "ground_speed", "452", "kt", &err, "adsb.lol", 0, NULL);
+/* At 52@22 at 2026-12-18T03:00:00.000Z, callsign:GDL1's ground_speed of 452 kt ±3, per adsb.lol. */
+gobbo_string_free(s);
+```
+
+The Gobbo Voxel that holds a point:
+
+```c
+char *path = gobbo_voxel_path_int(38.870996167380284, -77.05597707092063, 0, 22);
+/* 48752105195416256316 */
+gobbo_string_free(path);
+int depth = gobbo_depth_for_precision(38.870996167380284, -77.05597707092063, 0, 5); /* 22 */
+```
+
+Test: `make test`. Licence: Apache-2.0.

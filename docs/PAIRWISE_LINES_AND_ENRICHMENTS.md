@@ -1,10 +1,6 @@
 # Pairwise lines, E-STAMPs, and enrichments (SDK companion)
 
-This file summarizes concepts that ship with the **Gobbo Datum SDK** in code (`gobbo.core.pairwise_stamp`) and matches the full monorepo spec:
-
-`docs/GOBBO_DATUM_PAIRWISE_LINES_AND_ESTAMPS.md`
-
-If you have the Secure Envelope / Code Spring repository, open that document for diagrams, cross-links, and Appendix A in full.
+This file summarizes concepts that ship with the **Gobbo SDK** in code (`gobbo.core.pairwise_stamp`). The normative STAMP specs are in [`spec/`](../spec/README.md).
 
 ---
 

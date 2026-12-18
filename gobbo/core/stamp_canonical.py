@@ -1,9 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """STAMP canonical serialization **v2** and content-addressed ``stamp_id``.
 
-Normative spec: ``docs/spec/STAMP_CANONICAL_V2.md`` in the main product
-repository. Reference implementation: ``toCanonicalStringV2`` in
-``packages/gobbo-datum-ts-sdk/src/stamp-canonical.ts``. Conformance vectors:
-``lib/__tests__/fixtures/stamp-canonical-v2-vectors.json``.
+Normative spec: ``spec/STAMP_CANONICAL_V2.md``. Reference implementation:
+``toCanonicalStringV2`` in ``ts/src/stamp-canonical.ts``. Conformance vectors:
+``conformance/stamp-canonical-v2-vectors.json``.
 
 This is the FIRST client-side ``stamp_id`` builder shipped in the Python SDK
 (earlier releases relied on server canonicalization); it implements only v2 —
@@ -175,7 +177,7 @@ def to_canonical_string_v2(s: CanonicalStampInputV2) -> str:
     """Build the frozen v2 canonical string (validated + normalized).
 
     Byte-identical to ``toCanonicalStringV2`` in the reference TS SDK. Grammar,
-    field order, and a worked example: ``docs/spec/STAMP_CANONICAL_V2.md``.
+    field order, and a worked example: ``spec/STAMP_CANONICAL_V2.md``.
     """
     if s.depth < 0:
         raise StampCanonicalV2Error(f'stampv:2 field "depth" must be >= 0, got: {s.depth}')

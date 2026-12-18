@@ -1,6 +1,6 @@
-# Gobbo Datum Trademark and Branding Policy (Draft)
+# Gobbo Datum Trademark and Branding Policy
 
-**Binding SDK terms:** Users who **download or use** the published SDKs are also subject to **`EULA.md`** in the same package (and the canonical copy under `docs/EULA_SDK_MARKS_AND_STAMP_TERMINOLOGY.md` in the monorepo), which includes **exclusive permitted Gobbo designations** and **STAMP / STAMP Format** naming covenants. **Have Delaware counsel reconcile** this draft with that Agreement.
+**Binding SDK terms:** Users who **download or use** the published SDKs are also subject to **`EULA.md`** in the same package, which includes **exclusive permitted Gobbo designations** and **STAMP / STAMP Format** naming covenants. Where this policy and that Agreement differ, **`EULA.md` controls**.
 
 This policy governs names and marks associated with this SDK, while preserving
 the Apache-2.0 open-source license freedoms for code.
@@ -56,4 +56,4 @@ For brand permission requests, contact: support@gobbodatumlabs.com
 
 ---
 
-This document is a project policy draft and not legal advice.
+Effective 2026-12-18. Gobbo Datum Labs.

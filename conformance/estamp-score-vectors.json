@@ -1,0 +1,511 @@
+{
+  "_readme": "E-STAMP scoring conformance vectors (spec/STAMP.md section 5). Numbers in 'expected' are strings in the frozen ECMAScript number format; compare after formatting your float64 result the same way. Every pair under 'rejected' must be refused. Do not regenerate in tests.",
+  "cases": [
+    {
+      "name": "within-error",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "46423225a6f9ecdb1963e906f15231ee9cb33c5d935895e75555b7071d835b58"
+      },
+      "timeToleranceMs": 0,
+      "expected": {
+        "error": "2",
+        "absError": "2",
+        "leadTimeS": "3600",
+        "combinedSigma": "5.830951894845301",
+        "z": "0.34299717028501764",
+        "withinError": true,
+        "commonPathInt": "32940597881383009133",
+        "commonDepth": 22,
+        "sentence": "gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol observed 452 kt, an error of 2 kt, within its ±, 3600 s ahead."
+      }
+    },
+    {
+      "name": "outside-error",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "470",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "ddf3d999c9792a0e8a862e4387a2f4fab425b4a3e896010e8eec16a574dd20bd"
+      },
+      "timeToleranceMs": 0,
+      "expected": {
+        "error": "20",
+        "absError": "20",
+        "leadTimeS": "3600",
+        "combinedSigma": "5.830951894845301",
+        "z": "3.4299717028501764",
+        "withinError": false,
+        "commonPathInt": "32940597881383009133",
+        "commonDepth": 22,
+        "sentence": "gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol observed 470 kt, an error of 20 kt, outside its ±, 3600 s ahead."
+      }
+    },
+    {
+      "name": "exact-hit",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "8fcc511c7eee48b2efd46dede520270445aeed051a3956b8a9be0a5ff3eae7f7"
+      },
+      "timeToleranceMs": 0,
+      "expected": {
+        "error": "0",
+        "absError": "0",
+        "leadTimeS": "3600",
+        "combinedSigma": "5.830951894845301",
+        "z": "0",
+        "withinError": true,
+        "commonPathInt": "32940597881383009133",
+        "commonDepth": 22,
+        "sentence": "gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol observed 450 kt, an error of 0 kt, within its ±, 3600 s ahead."
+      }
+    },
+    {
+      "name": "forecast-error-only",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "446",
+        "pointUnit": "kt",
+        "pointError": null,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "85f484bdc35f3bd3e6834b22776965b7c3662f49515c66f9722e15a99661f415"
+      },
+      "timeToleranceMs": 0,
+      "expected": {
+        "error": "-4",
+        "absError": "4",
+        "leadTimeS": "3600",
+        "combinedSigma": "5",
+        "z": "-0.8",
+        "withinError": true,
+        "commonPathInt": "32940597881383009133",
+        "commonDepth": 22,
+        "sentence": "gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol observed 446 kt, an error of -4 kt, within its ±, 3600 s ahead."
+      }
+    },
+    {
+      "name": "no-errors",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": null,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": null,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "46423225a6f9ecdb1963e906f15231ee9cb33c5d935895e75555b7071d835b58"
+      },
+      "timeToleranceMs": 0,
+      "expected": {
+        "error": "2",
+        "absError": "2",
+        "leadTimeS": "3600",
+        "combinedSigma": null,
+        "z": null,
+        "withinError": null,
+        "commonPathInt": "32940597881383009133",
+        "commonDepth": 22,
+        "sentence": "gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol observed 452 kt, an error of 2 kt, with no stated ±, 3600 s ahead."
+      }
+    },
+    {
+      "name": "negative-error-value",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 2.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797561900000,
+        "factKind": "estimate",
+        "stampId": "61bd22567f5e2db70cdd6fd5df99e7b2449ae7ab2434fce02c2f7ba5634a5278"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "441.5",
+        "pointUnit": "kt",
+        "pointError": 1.5,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "e0db35962ff9e5eaa046aa1b1f107622fd5335b1b8e5d15132c93fcd74dbb9ea"
+      },
+      "timeToleranceMs": 0,
+      "expected": {
+        "error": "-8.5",
+        "absError": "8.5",
+        "leadTimeS": "900",
+        "combinedSigma": "2.5",
+        "z": "-3.4",
+        "withinError": false,
+        "commonPathInt": "32940597881383009133",
+        "commonDepth": 22,
+        "sentence": "gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol observed 441.5 kt, an error of -8.5 kt, outside its ±, 900 s ahead."
+      }
+    },
+    {
+      "name": "coarser-forecast-voxel",
+      "estamp": {
+        "pathInt": "8042138154634523",
+        "depth": 18,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "2ebb0e08b519e76103b497103186870f85541c717594a3585aff54b41f8ece47"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "46423225a6f9ecdb1963e906f15231ee9cb33c5d935895e75555b7071d835b58"
+      },
+      "timeToleranceMs": 0,
+      "expected": {
+        "error": "2",
+        "absError": "2",
+        "leadTimeS": "3600",
+        "combinedSigma": "5.830951894845301",
+        "z": "0.34299717028501764",
+        "withinError": true,
+        "commonPathInt": "8042138154634523",
+        "commonDepth": 18,
+        "sentence": "gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol observed 452 kt, an error of 2 kt, within its ±, 3600 s ahead."
+      }
+    },
+    {
+      "name": "time-tolerance",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800500,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "568931bc61189ac73a9d447b7c95989d0547ee5cdafb20134a28da9c80c8a1e9"
+      },
+      "timeToleranceMs": 1000,
+      "expected": {
+        "error": "2",
+        "absError": "2",
+        "leadTimeS": "3600",
+        "combinedSigma": "5.830951894845301",
+        "z": "0.34299717028501764",
+        "withinError": true,
+        "commonPathInt": "32940597881383009133",
+        "commonDepth": 22,
+        "sentence": "gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol observed 452 kt, an error of 2 kt, within its ±, 3600 s ahead."
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "name": "metric-differs",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "altitude",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "e62a633f3c4e0225333589fb61a043d55cfd654a58bc36fa53f3535d8dfa2686"
+      },
+      "timeToleranceMs": 0
+    },
+    {
+      "name": "unit-differs",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "km/h",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "46423225a6f9ecdb1963e906f15231ee9cb33c5d935895e75555b7071d835b58"
+      },
+      "timeToleranceMs": 0
+    },
+    {
+      "name": "time-differs",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562860000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "ade50c813cd31f06d05a96bafd75f837c42ac097daece198102d2554b7d4507d"
+      },
+      "timeToleranceMs": 0
+    },
+    {
+      "name": "different-voxel",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "25034849815980886454",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "e87939ed52525d228a70dc5ff3fa9c7e93858953a0157e246406f8763fc89558"
+      },
+      "timeToleranceMs": 0
+    },
+    {
+      "name": "string-point",
+      "estamp": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5.0,
+        "source": "gdl.forecast",
+        "createdAtMs": 1797559200000,
+        "factKind": "estimate",
+        "stampId": "62202cb3134057d70444a2810f10fc3be707b1fb83ff76780855fc906db4d0f1"
+      },
+      "observed": {
+        "pathInt": "32940597881383009133",
+        "depth": 22,
+        "temporalMs": 1797562800000,
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "fast",
+        "pointUnit": "kt",
+        "pointError": 3.0,
+        "source": "adsb.lol",
+        "createdAtMs": 1797562801000,
+        "factKind": "raw_measurement",
+        "stampId": "0445a18a995920397e22d0e5cdcd4af4333f8d1804f565aee933d78ca3c75d3a"
+      },
+      "timeToleranceMs": 0
+    }
+  ]
+}

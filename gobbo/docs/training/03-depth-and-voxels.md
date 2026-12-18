@@ -8,9 +8,9 @@ honestly.
 
 ## The octree: 8 children, every time
 
-Start with the root cube (edge 1,000,000 km, centered at Earth's center,
+Start with the root Gobbo Voxel (edge 1,000,000 km, centered at Earth's center,
 axes aligned with ECEF). Cut it in half along X, along Y, and along Z. That
-produces **8 children** — like slicing a cube of cheese once each way.
+produces **8 children** — like slicing a block of cheese once each way.
 
 Each child is labeled **0 through 7**. The label packs three yes/no answers —
 "is the point in the upper half of X? of Y? of Z?"
@@ -68,18 +68,18 @@ Decoding inverts this exactly: every voxel has half-open bounds
 `[min, min + edge)` per axis, so voxels tile space with no gaps and no
 overlaps — every point belongs to exactly one voxel per depth.
 
-## Choosing depth honestly: the Sphere-in-Cube Rule
+## Choosing depth honestly: the Sphere-in-Voxel Rule
 
 Fixed depths are fine when you know your scale (`depth=30` for ~93 cm is a
 common working default). But real position fixes carry uncertainty — a GPS
 receiver might be sure only to ±5 m. Claiming a millimeter voxel from a
 ±5 m fix would be a lie.
 
-The **Sphere-in-Cube Rule** picks depth for you, honestly:
+The **Sphere-in-Voxel Rule** picks depth for you, honestly:
 
 > Model the uncertainty as a sphere around your point (radius = your
 > precision, with a fixed 1.15 safety margin). Select the **deepest** voxel
-> that **fully contains** that sphere. The cube encapsulates the sphere —
+> that **fully contains** that sphere. The Gobbo Voxel encapsulates the sphere —
 > never the reverse.
 
 Better instrument → smaller sphere → deeper (smaller) voxel. Worse fix →

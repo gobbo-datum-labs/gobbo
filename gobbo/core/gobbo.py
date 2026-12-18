@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 import math
 import logging
 import json
@@ -93,14 +96,14 @@ def _lla_to_ecef_km(lat, lon, alt_m=0.0):
 # ---------------------------------------------------------------------------
 # Exact grid-index octree encode/decode (gobbo:v1, identity epoch v2)
 #
-# Identity epoch v2 (docs/spec/GOBBO_DATUM_V2_EXACT_TRANSFORM.md): the voxel
+# Identity epoch v2 (spec/GOBBO_DATUM_V2_EXACT_TRANSFORM.md): the voxel
 # identity path is EXACT integer arithmetic end to end. LLA inputs run through
 # the frozen fixed-point WGS-84 transform in ``gobbo_exact`` (no libm in the
 # identity path); float64 ECEF inputs are canonicalized exactly (dyadic → pm).
 # The per-axis grid index is ONE formula at every depth 0–60:
 #     ix = floor(g_pm * 2^depth / 10^21)   (clamped to [0, 2^depth))
 # and the octant labels are read from the index bits. This is bit-identical to
-# the TypeScript reference SDK (`packages/gobbo-datum-ts-sdk/src/gobbo-exact.ts`)
+# the TypeScript reference SDK (`ts/src/gobbo-exact.ts`)
 # and the Kotlin port at every depth through 60.
 #
 # Changed in 2.0.0 (identity epoch v2): the v1 pipeline rounded to integer
@@ -110,7 +113,7 @@ def _lla_to_ecef_km(lat, lon, alt_m=0.0):
 # transform, so parity holds by construction at full depth 60.
 # ---------------------------------------------------------------------------
 
-ROOT_MILLIMETERS = 10 ** 12  # 10^9 m root cube in integer millimeters (legacy v1 unit)
+ROOT_MILLIMETERS = 10 ** 12  # 10^9 m root Gobbo Voxel in integer millimeters (legacy v1 unit)
 MIN_PRECISION_METERS = 0.001
 
 
@@ -135,7 +138,7 @@ def _resolve_depth(depth: int, error_threshold) -> int:
     .. deprecated:: 2.0.2
         ``error_threshold`` is a legacy heuristic (half cell size vs 2x the
         threshold, no containment test) and is NOT the canonical depth law.
-        The canonical rule is Sphere-in-Cube: use
+        The canonical rule is Sphere-in-Voxel: use
         :func:`gobbo_depth_for_precision` / :func:`gobbo_depth_for_precision_lla`
         (deepest depth whose single cell fully contains the uncertainty
         sphere, r = 1.15 x accuracy). Behaviour is preserved for callers that
@@ -153,7 +156,7 @@ def _resolve_depth(depth: int, error_threshold) -> int:
     warnings.warn(
         "error_threshold is deprecated and is not the canonical depth rule; "
         "use gobbo_depth_for_precision / gobbo_depth_for_precision_lla "
-        "(Sphere-in-Cube).",
+        "(Sphere-in-Voxel).",
         DeprecationWarning,
         stacklevel=3,
     )
@@ -189,7 +192,7 @@ def gobbo_from_ecef_pm(x_pm: int, y_pm: int, z_pm: int, depth: int = 10, error_t
     """Exact ECEF integer picometers -> (path_int, depth). Identity epoch v2.
 
     The canonical identity input: no float involved at all. Raises GobboError
-    outside the Gobbo cube.
+    outside the root Gobbo Voxel.
     """
     current_depth = _resolve_depth(depth, error_threshold)
     try:
@@ -251,7 +254,7 @@ def _build_path_oct(x, y, z, depth, error_threshold=None):
     """Build pathOct from ECEF XYZ (km). Returns (path_oct_str, current_depth).
 
     Changed in 1.0.1: exact grid-index encode (see module note above); the
-    upper cube bound is now EXCLUSIVE (half-open, Law A.19).
+    upper root bound is now EXCLUSIVE (half-open, Law A.19).
     """
     path_int, current_depth = gobbo_path(x, y, z, depth, error_threshold)
     if current_depth <= 0:
@@ -273,7 +276,7 @@ def gobbo_path(x, y, z, depth=10, error_threshold=None):
     Changed in 1.0.1 (universality fix — bit-identical to the TS reference SDK):
     - Exact grid-index octree encode (integer millimeters, single floor per
       axis) instead of float-km repeated halving.
-    - EXCLUSIVE upper bound at the cube edge and at every cell edge
+    - EXCLUSIVE upper bound at the root edge and at every cell edge
       (half-open [min, max) per axis, Law A.19). Points that previously sat
       exactly on an upper edge now encode into the next cell.
     - Depth 0 (root voxel) is accepted; previously the minimum was 1.
@@ -311,7 +314,7 @@ def gobbo_from_lla(lat, lon, alt=0, depth=10, error_threshold=None):
 
 
 def gobbo_depth_for_precision(x, y, z, precision_meters):
-    """Sphere-in-cube depth selection (Law A.12): deepest depth whose voxel fully
+    """Sphere-in-Voxel depth selection (Law A.12): deepest depth whose voxel fully
     contains the uncertainty sphere of radius ``precision_meters`` (with the
     1.15 containment margin) around ECEF point (x, y, z) in KILOMETERS.
 
@@ -326,7 +329,7 @@ def gobbo_depth_for_precision(x, y, z, precision_meters):
 
 
 def gobbo_depth_for_precision_lla(lat, lon, alt, precision_meters):
-    """Sphere-in-cube depth from LLA — full exact pipeline (matches TS computeGobboHigh)."""
+    """Sphere-in-Voxel depth from LLA — full exact pipeline (matches TS computeGobboHigh)."""
     x_pm, y_pm, z_pm = lla_to_ecef_pm(float(lat), float(lon), float(alt))
     try:
         gx_pm, gy_pm, gz_pm = ecef_pm_to_gobbo_pm(x_pm, y_pm, z_pm)

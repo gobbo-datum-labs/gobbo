@@ -1,6 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Centre doctrine conformance (SDK 3.0) — Python port.
 
-Normative section: docs/spec/GOBBO_DATUM_V2_EXACT_TRANSFORM.md,
+Normative section: spec/GOBBO_DATUM_V2_EXACT_TRANSFORM.md,
 "Centre doctrine". A Gobbo Voxel has exactly ONE reference point, its centre:
  (a) the centre is the seam point inside the parent where all eight children
      meet — an exact integer lattice point, never a float (min+max)/2

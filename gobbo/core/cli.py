@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 import argparse
 from dataclasses import asdict
 from gobbo import __version__
@@ -27,9 +30,9 @@ def main():
     convert.add_argument('--depth', type=int, default=10, help='Recursion depth')
     convert.add_argument('--error_threshold', type=float,
                          help='DEPRECATED legacy auto-depth heuristic (km); not the canonical rule. '
-                              'Use --precision-m (Sphere-in-Cube) instead.')
+                              'Use --precision-m (Sphere-in-Voxel) instead.')
     convert.add_argument('--precision-m', type=float, dest='precision_m',
-                         help='Sphere-in-Cube depth selection: deepest depth whose single cell fully '
+                         help='Sphere-in-Voxel depth selection: deepest depth whose single cell fully '
                               'contains the uncertainty sphere of this radius (m, 1.15 margin applied). '
                               'Overrides --depth. ecef/lla only.')
     convert.add_argument('--alt', type=float, default=0, help='Altitude for lla/utm/mgrs')
@@ -42,7 +45,7 @@ def main():
     convert_file.add_argument('--depth', type=int, default=10, help='Recursion depth')
     convert_file.add_argument('--error_threshold', type=float,
                               help='DEPRECATED legacy auto-depth heuristic (km); not the canonical '
-                                   'Sphere-in-Cube rule')
+                                   'Sphere-in-Voxel rule')
     convert_file.add_argument('--solid', action='store_true', help='Fill solids for GeoJSON')
     convert_file.add_argument('--out', help='Output JSON file')
 
@@ -122,12 +125,6 @@ def main():
     ppp.add_argument('--obs2', help='RINEX obs file2 (optional, defaults to obs)')
     ppp.add_argument('--out', default='refined.vox', help='Output JSON file')
 
-    # Map-scene
-    map_scene_parser = subparsers.add_parser('map-scene', help='Map image to labeled Gobbo voxels')
-    map_scene_parser.add_argument('image', help='RGB image file')
-    map_scene_parser.add_argument('--gps', nargs=3, type=float, help='LLA: lat lon alt')
-    map_scene_parser.add_argument('--depth', type=int, default=40, help='Voxel depth')
-    map_scene_parser.add_argument('--out', default='voxels.json', help='Output JSON')
 
     # STAMP sentence builder
     stamp_sentence = subparsers.add_parser(
@@ -143,10 +140,14 @@ def main():
     stamp_sentence.add_argument('--point', type=float, help='Numeric point value')
     stamp_sentence.add_argument('--point-value', help='Non-numeric point value fallback')
     stamp_sentence.add_argument('--stamp-id', help='Optional stable STAMP identifier')
+    stamp_sentence.add_argument('--point-unit', help='Unit of the point, e.g. kt')
+    stamp_sentence.add_argument('--point-error', type=float, help='One-sigma (±) error of the point, same unit')
+    stamp_sentence.add_argument('--source', help='Who produced the fact (rendered as "per SOURCE")')
+    stamp_sentence.add_argument('--issued-at', help='E-STAMP only: when the forecast was issued')
     stamp_sentence.add_argument(
         '--fact-kind',
         default='raw_measurement',
-        help='Fact kind (B.12): raw_measurement | derived_measurement | estimate | label | correction',
+        help='Fact kind: raw_measurement | derived_measurement | estimate (E-STAMP, future tense) | label | correction',
     )
 
     # STAMP interaction row calculator
@@ -299,19 +300,6 @@ def main():
                 json.dump(fused, f)
             print(f"Refined voxels written to {args.out}")
 
-        elif args.command == 'map-scene':
-            import cv2
-            from gobbo.nav.da3_yolo import scene_map
-
-            rgb = cv2.imread(args.image)
-            if rgb is None:
-                print("Error: Invalid image file")
-                sys.exit(1)
-            voxels = scene_map(rgb, gps_lla=args.gps, depth=args.depth)
-            with open(args.out, 'w') as f:
-                json.dump(voxels, f)
-            print(f"Mapped {len(voxels)} voxels to {args.out}")
-
         elif args.command == 'stamp-sentence':
             stamp = StampFact(
                 spatial=StampSpatial(path_int=args.path_int, depth=args.depth, path_oct=args.path_oct),
@@ -322,6 +310,10 @@ def main():
                 point_value=args.point_value,
                 stamp_id=args.stamp_id,
                 fact_kind=args.fact_kind,
+                point_unit=args.point_unit,
+                point_error=args.point_error,
+                source=args.source,
+                issued_at=args.issued_at,
             )
             print(build_gobbo_sentence(stamp))
 

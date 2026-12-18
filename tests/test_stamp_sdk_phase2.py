@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 import unittest
 
 from gobbo.core.stamp_interactions import build_interaction_row, compute_interaction_metrics

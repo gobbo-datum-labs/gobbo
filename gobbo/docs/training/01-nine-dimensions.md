@@ -22,7 +22,7 @@ three groups: **where** (1–3), **when** (4), **scale** (5–6), and
 
 ECEF coordinates run negative and positive (Earth's center is `(0,0,0)`, so
 half of all coordinates are negative). Gobbo shifts everything by
-**+500,000,000 meters per axis** so every position inside the root cube is a
+**+500,000,000 meters per axis** so every position inside the root Gobbo Voxel is a
 non-negative number between 0 and 1,000,000,000 meters:
 
 ```
@@ -30,7 +30,7 @@ G = ECEF + 500,000,000 m        (each axis; no rotation, no scaling)
 ```
 
 That is the *entire* relationship between Gobbo space and ECEF. Same axes,
-same orientation, same units — just slid so the math of cube-splitting works
+same orientation, same units — just slid so the math of halving works
 with clean non-negative numbers.
 
 ## Dimension 4: Time
@@ -42,7 +42,7 @@ keep even finer strings alongside.
 
 ## Dimensions 5–6: Scale
 
-Depth `d` says how many times the root cube was halved:
+Depth `d` says how many times the root Gobbo Voxel was halved:
 
 ```
 edge(d)   = 1,000,000,000 m / 2^d
@@ -51,7 +51,7 @@ volume(d) = edge(d)³
 
 | Depth | Edge length | Rough scale |
 |-------|-------------|-------------|
-| 0 | 1,000,000 km | The whole root cube (Earth + cis-lunar space) |
+| 0 | 1,000,000 km | The whole root Gobbo Voxel (Earth + cis-lunar space) |
 | 10 | ~976 km | A large region |
 | 16 | ~15.3 km | A city |
 | 20 | ~954 m | A neighborhood |

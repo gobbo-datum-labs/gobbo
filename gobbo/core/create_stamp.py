@@ -1,9 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """One-call STAMP minting: LLA → voxel → stampv:2 id → canonical sentence.
 
 Parity port of ``createStamp`` in the reference TypeScript SDK
-(``packages/gobbo-datum-ts-sdk/src/collection.ts``), adapted to the Python
-SDK's explicit depth / sphere-in-cube controls. Normative references:
-``docs/STAMP_CONCEPT.md`` and ``docs/spec/STAMP_CANONICAL_V2.md``.
+(``ts/src/collection.ts``), adapted to the Python
+SDK's explicit depth / Sphere-in-Voxel controls. Normative references:
+``spec/STAMP.md`` and ``spec/STAMP_CANONICAL_V2.md``.
 """
 
 from __future__ import annotations
@@ -23,10 +26,11 @@ from gobbo.core.stamp_canonical import (
     StampCanonicalV2Error,
     compute_stamp_id_v2,
     js_number_string,
+    normalize_string_field_v2,
     temporal_ms_from_temporal,
 )
 from gobbo.core.stamp_models import ALLOWED_FACT_KINDS, DEFAULT_FACT_KIND
-from gobbo.core.stamp_sentence import build_stamp_sentence
+from gobbo.core.stamp_sentence import build_stamp_sentence, format_error_phrase
 
 DATUM_ID = "gobbo:v1"
 DEFAULT_DEPTH = 30
@@ -57,6 +61,14 @@ class GobboStampRecord:
     stamp_id: str
     #: Frozen worldwide sentence rendering (derived; not part of the hash).
     sentence: str
+    #: Unit of ``point`` and ``point_error`` (not hashed).
+    point_unit: Optional[str] = None
+    #: One-sigma (±) uncertainty of ``point`` in ``point_unit`` (not hashed).
+    point_error: Optional[float] = None
+    #: Position uncertainty radius in metres that chose the depth, when given.
+    position_error_m: Optional[float] = None
+    #: E-STAMP only: when the forecast was issued (equals ``created_at_ms``).
+    issued_at_ms: Optional[int] = None
 
 
 def create_stamp(
@@ -72,6 +84,7 @@ def create_stamp(
     precision_m: Optional[float] = None,
     point_value: Optional[str] = None,
     point_unit: Optional[str] = None,
+    point_error: Optional[float] = None,
     source: str = DEFAULT_SOURCE,
     created_at: Optional[int] = None,
     fact_kind: str = DEFAULT_FACT_KIND,
@@ -81,7 +94,7 @@ def create_stamp(
     Spatial identity comes from the exact identity-epoch-v2 pipeline:
 
     - ``depth=N`` encodes at a fixed octree depth;
-    - ``precision_m=R`` lets the Sphere-in-Cube rule pick the deepest depth
+    - ``precision_m=R`` lets the Sphere-in-Voxel rule pick the deepest depth
       whose voxel fully contains the uncertainty sphere of radius ``R`` m;
     - neither → ``DEFAULT_DEPTH`` (30, ~93 cm cells).
 
@@ -90,6 +103,11 @@ def create_stamp(
     that value floored to integer milliseconds, per the frozen stampv:2 rule.
     ``created_at`` is the record-generation time in epoch **milliseconds**
     (defaults to now) — distinct from ``temporal``.
+
+    ``point_unit`` and ``point_error`` (one-sigma, same unit) travel with the
+    record and appear in the sentence (``452 kt ±3``); ``source`` appears as
+    ``per {source}``. None of the three changes how ``stamp_id`` is hashed
+    beyond ``source``, which ``stampv:2`` already hashes.
     """
     if depth is not None and precision_m is not None:
         raise ValueError("create_stamp: pass depth OR precision_m, not both")
@@ -99,7 +117,7 @@ def create_stamp(
         )
 
     if precision_m is not None:
-        # Sphere-in-Cube law (identity epoch v2): deepest depth whose voxel
+        # Sphere-in-Voxel law (identity epoch v2): deepest depth whose voxel
         # fully contains the uncertainty sphere (1.15 margin), spec §9.
         target_depth = gobbo_depth_for_precision_lla(lat, lon, alt, precision_m)
     else:
@@ -142,6 +160,14 @@ def create_stamp(
         )
     )
 
+    unit = point_unit.strip() if point_unit and point_unit.strip() else None
+    if unit is not None:
+        normalize_string_field_v2("point_unit", unit)
+    error = None
+    if point_error is not None:
+        error = float(point_error)
+        format_error_phrase(error)  # validates: finite and >= 0
+
     sentence = build_stamp_sentence(
         depth=used_depth,
         time=temporal_str,
@@ -150,7 +176,9 @@ def create_stamp(
         point=point_str,
         path_oct=path_oct,
         path_int=path_int_str,
-        point_unit=point_unit,
+        point_unit=unit,
+        point_error=error,
+        source=source,
     )
 
     return GobboStampRecord(
@@ -172,4 +200,7 @@ def create_stamp(
         datum_id=DATUM_ID,
         stamp_id=stamp_id,
         sentence=sentence,
+        point_unit=unit,
+        point_error=error,
+        position_error_m=float(precision_m) if precision_m is not None else None,
     )

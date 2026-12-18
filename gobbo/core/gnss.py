@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 from gobbo.core.gobbo import gobbo_to_ecef, gobbo_fuse, gobbo_distance, GobboError
 
 

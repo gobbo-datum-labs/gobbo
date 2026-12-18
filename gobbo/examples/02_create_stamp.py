@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Lesson 5 companion — mint your first STAMP: LLA → voxel → stamp → sentence.
 
 Run:  python 02_create_stamp.py        (requires: pip install gobbo)
@@ -12,7 +15,7 @@ stamp = gobbo.create_stamp(
     lat=LAT,
     lon=LON,
     alt=ALT,
-    depth=30,                        # or precision_m=5.0 for sphere-in-cube
+    depth=30,                        # or precision_m=5.0 for Sphere-in-Voxel
     temporal=1752444000,             # Unix seconds (when the reading happened)
     assignment="sensor:jfk-roof-1",  # who/what the fact is about
     metric="temperature_c",          # what is measured

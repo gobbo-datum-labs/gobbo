@@ -14,7 +14,7 @@ space-time facts. Because every stamp carries a content-addressed
 deduplicate themselves, and any reader can re-hash any stamp to verify it
 was not altered.
 
-The economics of the reference collection (Secure Envelope) follow the
+The economics of the reference collection (run by Gobbo Datum Labs) follow the
 datum's ethos: **writing and the SDK are free; reading/querying at scale is
 the paid service.** Your local math never requires a network or an account.
 

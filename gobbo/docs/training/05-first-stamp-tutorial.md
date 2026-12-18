@@ -27,11 +27,11 @@ What happened:
 
 - `gobbo_from_lla` converted latitude/longitude/altitude to Earth-centered
   coordinates using the exact WGS-84 math (Lesson 7 explains why it's exact),
-  then found which depth-30 voxel (~93 cm cube) contains the point.
+  then found which depth-30 voxel (~93 cm Gobbo Voxel) contains the point.
 - `path_int` is the voxel's permanent integer identity; `depth` completes it.
 
 If your position came from a real GPS with, say, ±5 m accuracy, be honest
-about it and let the Sphere-in-Cube Rule pick the depth instead:
+about it and let the Sphere-in-Voxel Rule pick the depth instead:
 
 ```python
 d = gobbo.gobbo_depth_for_precision_lla(lat, lon, alt, 5.0)
@@ -49,7 +49,7 @@ import time
 
 stamp = gobbo.create_stamp(
     lat=lat, lon=lon, alt=alt,
-    depth=30,                          # or precision_m=5.0 for sphere-in-cube
+    depth=30,                          # or precision_m=5.0 for Sphere-in-Voxel
     temporal=int(time.time()),         # WHEN the reading happened (Unix s)
     assignment="sensor:jfk-roof-1",    # WHO/WHAT this fact is about
     metric="temperature_c",            # WHAT is measured
@@ -79,7 +79,7 @@ print("sentence:", stamp.sentence)
 The sentence uses the frozen worldwide template:
 
 ```
-At <pathOct>@30 at 2026-07-14T10:14:00.000Z, sensor:jfk-roof-1's temperature_c of 22.5.
+At <pathOct>@30 at 2026-07-14T10:14:00.000Z, sensor:jfk-roof-1's temperature_c of 22.5, per my-first-script.
 ```
 
 ## Step 4 — Prove the fingerprint means something

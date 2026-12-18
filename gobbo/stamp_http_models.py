@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """
 Pydantic v2 models for STAMP / E-STAMP JSON responses (optional dependency).
 

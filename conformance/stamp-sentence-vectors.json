@@ -1,0 +1,273 @@
+{
+  "_readme": "Gobbo STAMP sentence conformance vectors (spec/STAMP.md sections 2 and 4). Every implementation must render each input to exactly the expected sentence and reject every input under 'rejected'. Missing input keys mean absent. Do not regenerate in tests.",
+  "templates": {
+    "present": "At {voxel}@{depth} at {timeIso}, {assignment}'s {metric} of {value}[ ±{error}][, per {source}].",
+    "future": "At {voxel}@{depth} at {timeIso}, {assignment}'s {metric} will be {value}[ ±{error}][, per {source}][, issued {issuedIso}]."
+  },
+  "cases": [
+    {
+      "name": "base-no-unit",
+      "input": {
+        "pathOct": "0173",
+        "depth": 10,
+        "time": "2026-04-12T10:11:12Z",
+        "assignment": "sensor.alpha",
+        "metric": "temperature_c",
+        "point": "23.5"
+      },
+      "sentence": "At 0173@10 at 2026-04-12T10:11:12.000Z, sensor.alpha's temperature_c of 23.5."
+    },
+    {
+      "name": "base-with-unit",
+      "input": {
+        "pathOct": "5271003",
+        "depth": 20,
+        "time": "2026-01-01T12:00:00.000Z",
+        "assignment": "nexrad:KTLX",
+        "metric": "reflectivity_dbz",
+        "point": "45",
+        "pointUnit": "dBZ"
+      },
+      "sentence": "At 5271003@20 at 2026-01-01T12:00:00.000Z, nexrad:KTLX's reflectivity_dbz of 45 dBZ."
+    },
+    {
+      "name": "path-int-fallback",
+      "input": {
+        "pathInt": "123",
+        "depth": 10,
+        "time": "1797562800000",
+        "assignment": "a",
+        "metric": "m",
+        "point": "1"
+      },
+      "sentence": "At 123@10 at 2026-12-18T03:00:00.000Z, a's m of 1."
+    },
+    {
+      "name": "possessive-trailing-s",
+      "input": {
+        "pathOct": "7",
+        "depth": 1,
+        "time": "1797562800000",
+        "assignment": "sensors",
+        "metric": "count",
+        "point": "3"
+      },
+      "sentence": "At 7@1 at 2026-12-18T03:00:00.000Z, sensors' count of 3."
+    },
+    {
+      "name": "empty-assignment",
+      "input": {
+        "pathOct": "7",
+        "depth": 1,
+        "time": "1797562800000",
+        "assignment": "  ",
+        "metric": "count",
+        "point": "3"
+      },
+      "sentence": "At 7@1 at 2026-12-18T03:00:00.000Z, unknown's count of 3."
+    },
+    {
+      "name": "time-seconds",
+      "input": {
+        "pathOct": "7",
+        "depth": 1,
+        "time": "1797562800",
+        "assignment": "a",
+        "metric": "m",
+        "point": "1"
+      },
+      "sentence": "At 7@1 at 2026-12-18T03:00:00.000Z, a's m of 1."
+    },
+    {
+      "name": "time-femtoseconds",
+      "input": {
+        "pathOct": "7",
+        "depth": 1,
+        "time": "1797562800123456789012345",
+        "assignment": "a",
+        "metric": "m",
+        "point": "1"
+      },
+      "sentence": "At 7@1 at 2026-12-18T03:00:00.123Z, a's m of 1."
+    },
+    {
+      "name": "time-verbatim",
+      "input": {
+        "pathOct": "7",
+        "depth": 1,
+        "time": "last tuesday",
+        "assignment": "a",
+        "metric": "m",
+        "point": "1"
+      },
+      "sentence": "At 7@1 at last tuesday, a's m of 1."
+    },
+    {
+      "name": "value-error",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": 3
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, callsign:GDL1's ground_speed of 452 kt ±3."
+    },
+    {
+      "name": "value-error-source",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "452",
+        "pointUnit": "kt",
+        "pointError": 3,
+        "source": "adsb.lol"
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, callsign:GDL1's ground_speed of 452 kt ±3, per adsb.lol."
+    },
+    {
+      "name": "source-only",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "callsign:GDL1",
+        "metric": "squawk",
+        "point": "7700",
+        "source": "adsb.lol"
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, callsign:GDL1's squawk of 7700, per adsb.lol."
+    },
+    {
+      "name": "error-fraction",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "metar:PGUM",
+        "metric": "temperature",
+        "point": "29.4",
+        "pointUnit": "Cel",
+        "pointError": 0.5,
+        "source": "noaa.metar"
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, metar:PGUM's temperature of 29.4 Cel ±0.5, per noaa.metar."
+    },
+    {
+      "name": "error-zero",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "a",
+        "metric": "count",
+        "point": "12",
+        "pointError": 0
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, a's count of 12 ±0."
+    },
+    {
+      "name": "error-tiny-exponent",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "a",
+        "metric": "m",
+        "point": "1",
+        "pointError": 1.5e-07
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, a's m of 1 ±1.5e-7."
+    },
+    {
+      "name": "string-point",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "pirep:GDL7",
+        "metric": "turbulence",
+        "point": "moderate",
+        "source": "faa.pirep"
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, pirep:GDL7's turbulence of moderate, per faa.pirep."
+    },
+    {
+      "name": "estamp-future",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "callsign:GDL1",
+        "metric": "ground_speed",
+        "point": "450",
+        "pointUnit": "kt",
+        "pointError": 5,
+        "source": "gdl.forecast",
+        "tense": "future",
+        "issuedAt": "1797559200000"
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, callsign:GDL1's ground_speed will be 450 kt ±5, per gdl.forecast, issued 2026-12-18T02:00:00.000Z."
+    },
+    {
+      "name": "estamp-future-no-issue-time",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "taf:PGUM",
+        "metric": "wind_speed",
+        "point": "12",
+        "pointUnit": "kt",
+        "source": "noaa.taf",
+        "tense": "future"
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, taf:PGUM's wind_speed will be 12 kt, per noaa.taf."
+    },
+    {
+      "name": "issued-ignored-in-present",
+      "input": {
+        "pathOct": "52",
+        "depth": 22,
+        "time": "1797562800000",
+        "assignment": "a",
+        "metric": "m",
+        "point": "1",
+        "issuedAt": "1797559200000"
+      },
+      "sentence": "At 52@22 at 2026-12-18T03:00:00.000Z, a's m of 1."
+    }
+  ],
+  "rejected": [
+    {
+      "name": "negative-error",
+      "input": {
+        "pathOct": "7",
+        "depth": 1,
+        "time": "1797562800000",
+        "assignment": "a",
+        "metric": "m",
+        "point": "1",
+        "pointError": -1
+      }
+    },
+    {
+      "name": "bad-tense",
+      "input": {
+        "pathOct": "7",
+        "depth": 1,
+        "time": "1797562800000",
+        "assignment": "a",
+        "metric": "m",
+        "point": "1",
+        "tense": "past"
+      }
+    }
+  ]
+}

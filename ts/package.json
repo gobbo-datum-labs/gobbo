@@ -1,0 +1,48 @@
+{
+  "name": "gobbo",
+  "version": "3.1.0",
+  "description": "Gobbo 9D Voxel Datum and Gobbo STAMP for TypeScript and JavaScript: exact voxel addresses, STAMP ids and sentences, E-STAMP scoring.",
+  "author": "Gobbo Datum Labs <support@gobbodatumlabs.com>",
+  "contributors": [
+    "Adam Gobbo <https://github.com/Adam-Gobbo> (inventor; Gobbo 9D Voxel Datum / STAMP Technology)"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/gobbo-datum-labs/gobbo#readme",
+  "bugs": "https://github.com/gobbo-datum-labs/gobbo/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gobbo-datum-labs/gobbo.git",
+    "directory": "ts"
+  },
+  "keywords": ["gobbo", "stamp", "voxel", "datum", "geospatial", "octree", "ecef", "wgs84"],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": ["./dist/datum-conformance.js"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./gobbo": { "types": "./dist/gobbo.d.ts", "import": "./dist/gobbo.js" },
+    "./gobbo-exact": { "types": "./dist/gobbo-exact.d.ts", "import": "./dist/gobbo-exact.js" },
+    "./gobbo-voxel-traverse": { "types": "./dist/gobbo-voxel-traverse.d.ts", "import": "./dist/gobbo-voxel-traverse.js" },
+    "./gobbo-traverse-tilt": { "types": "./dist/gobbo-traverse-tilt.d.ts", "import": "./dist/gobbo-traverse-tilt.js" },
+    "./stamp-canonical": { "types": "./dist/stamp-canonical.d.ts", "import": "./dist/stamp-canonical.js" },
+    "./stamp-sentence": { "types": "./dist/stamp-sentence.d.ts", "import": "./dist/stamp-sentence.js" },
+    "./estamp": { "types": "./dist/estamp.d.ts", "import": "./dist/estamp.js" },
+    "./stamp-expected-linear": { "types": "./dist/stamp-expected-linear.d.ts", "import": "./dist/stamp-expected-linear.js" },
+    "./datum-conformance": { "types": "./dist/datum-conformance.d.ts", "import": "./dist/datum-conformance.js" },
+    "./collection": { "types": "./dist/collection.d.ts", "import": "./dist/collection.js" }
+  },
+  "files": ["dist", "src", "README.md", "LICENSE", "NOTICE", "EULA.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "npm run build && cp ../LICENSE ../NOTICE ../EULA.md ."
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "@types/node": "^22.19.18",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.15"
+  }
+}

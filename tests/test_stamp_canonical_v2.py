@@ -1,14 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Cross-platform conformance for STAMP canonical serialization v2.
 
 Asserts the Python port reproduces the shared fixture generated from the
-reference TypeScript implementation
-(scripts/generate-stamp-canonical-v2-vectors.ts): canonical bytes + SHA-256
+reference TypeScript implementation: canonical bytes + SHA-256
 stamp_id, NFC/NFD equivalence, control-character rejection, and the frozen
 ECMAScript number-formatting vectors.
 
 Stdlib only: runs under plain ``python3 -m unittest`` (pytest also collects
-it). Fixture-backed cases are skipped outside the monorepo (the fixture
-lives at lib/__tests__/fixtures/stamp-canonical-v2-vectors.json).
+it). The fixture is the shared conformance pack:
+conformance/stamp-canonical-v2-vectors.json.
 """
 
 from __future__ import annotations
@@ -28,8 +30,8 @@ from gobbo.core.stamp_canonical import (
     to_canonical_string_v2,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[4]
-_FIXTURE = _REPO_ROOT / "lib" / "__tests__" / "fixtures" / "stamp-canonical-v2-vectors.json"
+#: Shared conformance pack (every language tests against these same files).
+_FIXTURE = Path(__file__).resolve().parents[1] / "conformance" / "stamp-canonical-v2-vectors.json"
 
 
 def _input_from(raw: dict) -> CanonicalStampInputV2:
@@ -50,7 +52,7 @@ def _input_from(raw: dict) -> CanonicalStampInputV2:
     )
 
 
-@unittest.skipUnless(_FIXTURE.exists(), "monorepo v2 fixture not available")
+@unittest.skipUnless(_FIXTURE.exists(), "conformance pack not present")
 class TestStampCanonicalV2Fixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

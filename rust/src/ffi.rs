@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Gobbo Datum Labs.
+
+//! C ABI over the same code, declared in `c/gobbo.h`.
+//!
+//! Every returned string is owned by the caller and must be released with
+//! `gobbo_string_free`. A null return means the input was refused.
+
+use crate::{
+    build_stamp_sentence, compute_gobbo, compute_gobbo_high, lla_to_ecef_pm, stamp_id_v2, voxel_center_ecef_pm,
+    CanonicalStampInput, EcefPm, SentenceInput, Tense, MAX_DEPTH,
+};
+use std::ffi::{c_char, c_int, CStr, CString};
+
+unsafe fn opt(p: *const c_char) -> Option<String> {
+    if p.is_null() {
+        None
+    } else {
+        CStr::from_ptr(p).to_str().ok().map(str::to_string)
+    }
+}
+
+unsafe fn req(p: *const c_char) -> Option<String> {
+    opt(p)
+}
+
+unsafe fn num(p: *const f64) -> Option<f64> {
+    if p.is_null() { None } else { Some(*p) }
+}
+
+fn out(s: Option<String>) -> *mut c_char {
+    match s.and_then(|s| CString::new(s).ok()) {
+        Some(c) => c.into_raw(),
+        None => std::ptr::null_mut(),
+    }
+}
+
+/// `stamp_id` (64 hex characters). Optional text fields and optional numbers
+/// may be null.
+///
+/// # Safety
+/// Text pointers must be null or valid NUL-terminated UTF-8; number pointers
+/// must be null or point to a double.
+#[no_mangle]
+pub unsafe extern "C" fn gobbo_stamp_id(
+    path_oct: *const c_char,
+    path_int: *const c_char,
+    depth: i64,
+    temporal_ms: i64,
+    assignment: *const c_char,
+    metric: *const c_char,
+    point: *const c_char,
+    point_value: *const c_char,
+    lat: *const f64,
+    lon: *const f64,
+    alt: *const f64,
+    source: *const c_char,
+    created_at_ms: i64,
+) -> *mut c_char {
+    let build = || {
+        Some(CanonicalStampInput {
+            path_oct: opt(path_oct),
+            path_int: req(path_int)?,
+            depth,
+            temporal_ms,
+            assignment: req(assignment)?,
+            metric: req(metric)?,
+            point: req(point)?,
+            point_value: opt(point_value),
+            lat: num(lat),
+            lon: num(lon),
+            alt: num(alt),
+            source: req(source)?,
+            created_at_ms,
+        })
+    };
+    out(build().and_then(|i| stamp_id_v2(&i).ok()))
+}
+
+/// The STAMP sentence. `future` non-zero gives the E-STAMP future tense.
+///
+/// # Safety
+/// Text pointers must be null or valid NUL-terminated UTF-8; `point_error`
+/// must be null or point to a double.
+#[no_mangle]
+pub unsafe extern "C" fn gobbo_stamp_sentence(
+    path_oct: *const c_char,
+    path_int: *const c_char,
+    depth: i64,
+    time: *const c_char,
+    assignment: *const c_char,
+    metric: *const c_char,
+    point: *const c_char,
+    point_unit: *const c_char,
+    point_error: *const f64,
+    source: *const c_char,
+    future: c_int,
+    issued_at: *const c_char,
+) -> *mut c_char {
+    let build = || {
+        Some(SentenceInput {
+            path_oct: opt(path_oct),
+            path_int: opt(path_int),
+            depth,
+            time: req(time)?,
+            assignment: req(assignment)?,
+            metric: req(metric)?,
+            point: req(point)?,
+            point_unit: opt(point_unit),
+            point_error: num(point_error),
+            source: opt(source),
+            tense: if future != 0 { Tense::Future } else { Tense::Present },
+            issued_at: opt(issued_at),
+        })
+    };
+    out(build().and_then(|i| build_stamp_sentence(&i).ok()))
+}
+
+fn xyz(p: EcefPm) -> String {
+    format!("{},{},{}", p.x, p.y, p.z)
+}
+
+fn depth_arg(depth: c_int) -> Option<u32> {
+    u32::try_from(depth).ok().filter(|d| *d <= MAX_DEPTH)
+}
+
+/// The Gobbo Voxel at `depth` (0 to 60) that holds a point, as its integer
+/// path in decimal digits.
+#[no_mangle]
+pub extern "C" fn gobbo_voxel_path_int(lat: f64, lon: f64, alt: f64, depth: c_int) -> *mut c_char {
+    out(depth_arg(depth).and_then(|d| compute_gobbo(lat, lon, alt, d).ok()).map(|v| v.path_int.to_string()))
+}
+
+/// The same Gobbo Voxel as octal digits, one per level.
+#[no_mangle]
+pub extern "C" fn gobbo_voxel_path_oct(lat: f64, lon: f64, alt: f64, depth: c_int) -> *mut c_char {
+    out(depth_arg(depth).and_then(|d| compute_gobbo(lat, lon, alt, d).ok()).map(|v| v.path_oct()))
+}
+
+/// Depth of the deepest Gobbo Voxel that fully holds a sphere of radius
+/// `precision_m` metres around a point. Returns -1 when the point is refused.
+#[no_mangle]
+pub extern "C" fn gobbo_depth_for_precision(lat: f64, lon: f64, alt: f64, precision_m: f64) -> c_int {
+    compute_gobbo_high(lat, lon, alt, precision_m).map(|v| v.depth as c_int).unwrap_or(-1)
+}
+
+/// A point in ECEF integer picometres, as `x,y,z` in decimal digits.
+#[no_mangle]
+pub extern "C" fn gobbo_lla_to_ecef_pm(lat: f64, lon: f64, alt: f64) -> *mut c_char {
+    out(lla_to_ecef_pm(lat, lon, alt).ok().map(xyz))
+}
+
+/// The centre of a Gobbo Voxel in ECEF integer picometres, as `x,y,z`.
+///
+/// # Safety
+/// `path_int` must be null or valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn gobbo_voxel_center_ecef_pm(path_int: *const c_char, depth: c_int) -> *mut c_char {
+    let build = || {
+        let d = depth_arg(depth)?;
+        let p: num_bigint::BigInt = req(path_int)?.parse().ok()?;
+        crate::path_int_to_path_oct(&p, d).ok()?;
+        Some(xyz(voxel_center_ecef_pm(&p, d)))
+    };
+    out(build())
+}
+
+/// Release a string returned by this library.
+///
+/// # Safety
+/// `s` must be null or a pointer returned by this library, freed once.
+#[no_mangle]
+pub unsafe extern "C" fn gobbo_string_free(s: *mut c_char) {
+    if !s.is_null() {
+        drop(CString::from_raw(s));
+    }
+}

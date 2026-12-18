@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """
 Pairwise STAMP interaction lines, Gobbo Azimuth/Tilt/D encoding, E-STAMP helpers.
 
@@ -49,7 +52,7 @@ def euclidean_distance_m(dx: float, dy: float, dz: float) -> float:
 def gobbo_azimuth_deg(dx: float, dy: float) -> float:
     """
     Gobbo Azimuth in degrees, [0, 360), from ECEF delta: atan2(dy, -dx).
-    System A (global ECEF cube axes; independent of any local GHN frame).
+    System A (global ECEF axes; independent of any local GHN frame).
 
     Degenerate rule (canonical, same as the TS SDK): horizontal length
     < 1e-10 m returns 0.0 — never NaN. Thin wrapper over

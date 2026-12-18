@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """
 Voxel traversal along an ECEF segment — parity target: lib/gobbo-voxel-traverse.ts
 
@@ -27,7 +30,7 @@ def ecef_to_gobbo(x: float, y: float, z: float) -> Tuple[float, float, float]:
     gy = CENTER_METERS + y
     gz = CENTER_METERS + z
     if gx < 0 or gy < 0 or gz < 0 or gx >= ROOT_METERS or gy >= ROOT_METERS or gz >= ROOT_METERS:
-        raise VoxelTraverseError("Point outside Gobbo cube")
+        raise VoxelTraverseError("Point outside the root Gobbo Voxel")
     return gx, gy, gz
 
 

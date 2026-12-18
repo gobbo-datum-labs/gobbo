@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 import json
 import os
 import subprocess
@@ -8,7 +11,7 @@ import unittest
 class TestCliStampSubcommands(unittest.TestCase):
     def _run_cli(self, args):
         # sys.executable (not "python3") so the test works against an
-        # installed wheel in any venv, not just the monorepo checkout.
+        # installed wheel in any venv, not just a source checkout.
         cmd = [sys.executable, "-m", "gobbo.core.cli"] + args
         return subprocess.run(
             cmd,

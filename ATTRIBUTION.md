@@ -4,7 +4,7 @@
 
 - **Copyright:** Gobbo Datum Labs (2026). Licensed under **Apache License 2.0** (see `LICENSE`).
 - **Inventor / original technical authorship:** **Adam Gobbo**.
-- **Scope:** **Gobbo 9D Voxel Datum** (octree / voxel path positioning), **STAMP** ingestion and interaction math, and related tooling in this package (including optional HTTP client surfaces for Secure Envelope–compatible APIs).
+- **Scope:** **Gobbo 9D Voxel Datum** (octree / voxel path positioning), **STAMP** ingestion and interaction math, and related tooling in this package (including optional HTTP client for the Gobbo STAMP API).
 
 ## What you must do when you use or redistribute this SDK
 

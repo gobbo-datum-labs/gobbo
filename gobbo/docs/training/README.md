@@ -21,7 +21,7 @@ import gobbo
 | [00](00-why-gobbo.md) | Why Gobbo | Why the world needs a voxel datum, not just lat/lon |
 | [01](01-nine-dimensions.md) | The Nine Dimensions | What "9D" actually means, dimension by dimension |
 | [02](02-ghn-frame.md) | G-Line, H-Plane, N-Line | The local orientation frame (dims 7–9) |
-| [03](03-depth-and-voxels.md) | Voxels, Depth, and Paths | The octree, `pathInt`, depth 30, Sphere-in-Cube |
+| [03](03-depth-and-voxels.md) | Voxels, Depth, and Paths | The octree, `pathInt`, depth 30, Sphere-in-Voxel |
 | [04](04-stamp-technology.md) | STAMP Technology | S/T/A/M/P, immutability, `stamp_id` fingerprints |
 | [05](05-first-stamp-tutorial.md) | Your First STAMP | Hands-on: LLA → voxel → stamp → sentence |
 | [06](06-angles-2td-vs-ghn.md) | Two Angle Systems | Gobbo Azimuth/Tilt (2TD) vs GHN local — never mix them |
@@ -48,7 +48,7 @@ These invariants come from the formal geometry specification and are frozen:
    ellipsoid normal.
 2. **N-Line** is **Grid North**: ECEF +Z projected onto the local horizontal
    plane. It is *not* magnetic north.
-3. **Gobbo Azimuth / Gobbo Tilt (2TD)** are *global* ECEF-cube angles.
+3. **Gobbo Azimuth / Gobbo Tilt (2TD)** are *global* ECEF-axis angles.
    **GHN local angles** are *local*. They are different systems, both valid,
    never interchangeable without an explicit conversion.
 4. **Distance** is always the Euclidean length

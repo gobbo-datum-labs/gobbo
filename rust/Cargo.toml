@@ -1,0 +1,27 @@
+[package]
+name = "gobbo"
+version = "3.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Gobbo 9D Voxel Datum and Gobbo STAMP: the Gobbo Voxel from latitude and longitude, stamp_id, the STAMP sentence and E-STAMP scoring"
+license = "Apache-2.0"
+repository = "https://github.com/gobbo-datum-labs/gobbo"
+homepage = "https://gobbodatumlabs.com"
+readme = "README.md"
+keywords = ["gobbo", "stamp", "voxel", "datum", "geospatial"]
+categories = ["science::geo"]
+documentation = "https://docs.rs/gobbo"
+# The tests read the shared pack in ../conformance, which is outside the crate.
+exclude = ["tests/"]
+
+[lib]
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[dependencies]
+sha2 = "0.10"
+unicode-normalization = "0.1"
+num-bigint = "0.4"
+
+[dev-dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }
+num-bigint = "0.4"

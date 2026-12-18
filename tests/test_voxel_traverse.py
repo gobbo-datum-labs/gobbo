@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Tests for gobbo.core.voxel_traverse (TS parity). Stdlib unittest (no pytest required)."""
 
 import math
@@ -52,7 +55,7 @@ class TestVoxelTraverse(unittest.TestCase):
         ids = [s.path_int for s in steps]
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_outside_cube_raises(self):
+    def test_outside_root_voxel_raises(self):
         with self.assertRaises(VoxelTraverseError):
             ecef_to_gobbo(2e9, 0.0, 0.0)
 

@@ -1,0 +1,3 @@
+# The Gobbo SDK with its STAMP server for AI.
+# The hosted copy names one commit here in place of refs/heads/main, so what is served only changes on purpose.
+gobbo[mcp] @ https://github.com/gobbo-datum-labs/gobbo/archive/refs/heads/main.tar.gz

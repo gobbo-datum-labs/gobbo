@@ -1,0 +1,264 @@
+{
+  "_readme": "STAMP canonical v2 (stampv:2) conformance vectors, generated once from the reference TypeScript implementation. Every implementation of the Gobbo STAMP standard, in any language, must reproduce every canonical string and stamp_id here, hash each NFC/NFD pair identically, reject every input under 'rejected', and format every jsNumberString case exactly. Spatial values are literals, independent of the voxel datum. Do not regenerate in tests. Normative spec: spec/STAMP_CANONICAL_V2.md.",
+  "versionLine": "stampv:2",
+  "cases": [
+    {
+      "name": "gobbosa-motion-basic",
+      "input": {
+        "pathOct": "5222222126004010350053",
+        "pathInt": "48752105195397304363",
+        "depth": 22,
+        "temporalMs": 1752444000000,
+        "assignment": "callsign:GDL1",
+        "metric": "motion.delta_g_peak",
+        "point": "0.42",
+        "pointValue": "",
+        "lat": 38.5,
+        "lon": -77.25,
+        "alt": 100.5,
+        "source": "gobbosa.motion",
+        "createdAtMs": 1752444000123
+      },
+      "canonical": "stampv:2\ndatumId:8:gobbo:v1\npathOct:22:5222222126004010350053\npathInt:20:48752105195397304363\ndepth:2:22\ntemporal:13:1752444000000\nassignment:13:callsign:GDL1\nmetric:19:motion.delta_g_peak\npoint:4:0.42\npointValue:0:\nlat:4:38.5\nlon:6:-77.25\nalt:5:100.5\nsource:14:gobbosa.motion\ncreatedAt:13:1752444000123",
+      "stampId": "c246154f38cfd7b0942f66902cee13bb866473913449ca1417296e4cb6bca2f9"
+    },
+    {
+      "name": "null-optional-fields-camera",
+      "input": {
+        "pathOct": null,
+        "pathInt": "0",
+        "depth": 0,
+        "temporalMs": 1752444000000,
+        "assignment": "device:gobbo-9d-camera",
+        "metric": "photo.capture",
+        "point": "1",
+        "pointValue": "uploads/photo-1.jpg",
+        "lat": null,
+        "lon": null,
+        "alt": null,
+        "source": "gobbo9d.camera",
+        "createdAtMs": 1752444001456
+      },
+      "canonical": "stampv:2\ndatumId:8:gobbo:v1\npathOct:0:\npathInt:1:0\ndepth:1:0\ntemporal:13:1752444000000\nassignment:22:device:gobbo-9d-camera\nmetric:13:photo.capture\npoint:1:1\npointValue:19:uploads/photo-1.jpg\nlat:0:\nlon:0:\nalt:0:\nsource:14:gobbo9d.camera\ncreatedAt:13:1752444001456",
+      "stampId": "a1a92366b4495e9fb2cf933a372638d9f94950d85417586a8cca9ee969793853"
+    },
+    {
+      "name": "emoji-assignment",
+      "input": {
+        "pathOct": "700000044",
+        "pathInt": "117440548",
+        "depth": 9,
+        "temporalMs": 1752444123456,
+        "assignment": "pilot:👨‍✈️ GDL✈1",
+        "metric": "crew.checkin",
+        "point": "1",
+        "pointValue": null,
+        "lat": 0,
+        "lon": 0,
+        "alt": 0,
+        "source": "gobbosa.crew",
+        "createdAtMs": 1752444123456
+      },
+      "canonical": "stampv:2\ndatumId:8:gobbo:v1\npathOct:9:700000044\npathInt:9:117440548\ndepth:1:9\ntemporal:13:1752444123456\nassignment:27:pilot:👨‍✈️ GDL✈1\nmetric:12:crew.checkin\npoint:1:1\npointValue:0:\nlat:1:0\nlon:1:0\nalt:1:0\nsource:12:gobbosa.crew\ncreatedAt:13:1752444123456",
+      "stampId": "045f59590d9602184ca8e239e9559716f305a35779c895eb64657237277e45ab"
+    },
+    {
+      "name": "integer-valued-floats",
+      "input": {
+        "pathOct": "1666666564",
+        "pathInt": "1000000000",
+        "depth": 10,
+        "temporalMs": 1700000000000,
+        "assignment": "sensor:field-7",
+        "metric": "agriculture.soil_moisture_pct",
+        "point": "100",
+        "pointValue": null,
+        "lat": 38,
+        "lon": -77,
+        "alt": 100,
+        "source": "gobbo-datum-sdk",
+        "createdAtMs": 1700000000000
+      },
+      "canonical": "stampv:2\ndatumId:8:gobbo:v1\npathOct:10:1666666564\npathInt:10:1000000000\ndepth:2:10\ntemporal:13:1700000000000\nassignment:14:sensor:field-7\nmetric:29:agriculture.soil_moisture_pct\npoint:3:100\npointValue:0:\nlat:2:38\nlon:3:-77\nalt:3:100\nsource:15:gobbo-datum-sdk\ncreatedAt:13:1700000000000",
+      "stampId": "18d696bdd198a0d9d4547658b8ff449efcc545574674fd9b5ef3d51cb06bf406"
+    }
+  ],
+  "nfcPairs": [
+    {
+      "name": "nfc-nfd-cafe-assignment",
+      "inputNfc": {
+        "pathOct": "255555516",
+        "pathInt": "44739417",
+        "depth": 9,
+        "temporalMs": 1752444000000,
+        "assignment": "café:crew",
+        "metric": "crew.meal_count",
+        "point": "12",
+        "pointValue": null,
+        "lat": -33.865,
+        "lon": 151.209,
+        "alt": 100,
+        "source": "gobbosa.cabin",
+        "createdAtMs": 1752444000000
+      },
+      "inputNfd": {
+        "pathOct": "255555516",
+        "pathInt": "44739417",
+        "depth": 9,
+        "temporalMs": 1752444000000,
+        "assignment": "café:crew",
+        "metric": "crew.meal_count",
+        "point": "12",
+        "pointValue": null,
+        "lat": -33.865,
+        "lon": 151.209,
+        "alt": 100,
+        "source": "gobbosa.cabin",
+        "createdAtMs": 1752444000000
+      },
+      "canonical": "stampv:2\ndatumId:8:gobbo:v1\npathOct:9:255555516\npathInt:8:44739417\ndepth:1:9\ntemporal:13:1752444000000\nassignment:10:café:crew\nmetric:15:crew.meal_count\npoint:2:12\npointValue:0:\nlat:7:-33.865\nlon:7:151.209\nalt:3:100\nsource:13:gobbosa.cabin\ncreatedAt:13:1752444000000",
+      "stampId": "71f097f39305dd90fcdfabcbc40338e4b38b082f7d6b1226853b4d174830df47"
+    }
+  ],
+  "rejected": [
+    {
+      "name": "newline-injection-in-assignment",
+      "field": "assignment",
+      "input": {
+        "pathOct": "5222222126004010350053",
+        "pathInt": "48752105195397304363",
+        "depth": 22,
+        "temporalMs": 1752444000000,
+        "assignment": "X\nassignment:Y",
+        "metric": "motion.delta_g_peak",
+        "point": "0.42",
+        "pointValue": "",
+        "lat": 38.5,
+        "lon": -77.25,
+        "alt": 100.5,
+        "source": "gobbosa.motion",
+        "createdAtMs": 1752444000123
+      }
+    },
+    {
+      "name": "tab-in-metric",
+      "field": "metric",
+      "input": {
+        "pathOct": "5222222126004010350053",
+        "pathInt": "48752105195397304363",
+        "depth": 22,
+        "temporalMs": 1752444000000,
+        "assignment": "callsign:GDL1",
+        "metric": "motion.\tdelta_g_peak",
+        "point": "0.42",
+        "pointValue": "",
+        "lat": 38.5,
+        "lon": -77.25,
+        "alt": 100.5,
+        "source": "gobbosa.motion",
+        "createdAtMs": 1752444000123
+      }
+    },
+    {
+      "name": "del-in-source",
+      "field": "source",
+      "input": {
+        "pathOct": "5222222126004010350053",
+        "pathInt": "48752105195397304363",
+        "depth": 22,
+        "temporalMs": 1752444000000,
+        "assignment": "callsign:GDL1",
+        "metric": "motion.delta_g_peak",
+        "point": "0.42",
+        "pointValue": "",
+        "lat": 38.5,
+        "lon": -77.25,
+        "alt": 100.5,
+        "source": "gobbosa.motion\u007f",
+        "createdAtMs": 1752444000123
+      }
+    }
+  ],
+  "jsNumberString": [
+    {
+      "valueRepr": "100.0",
+      "expected": "100"
+    },
+    {
+      "valueRepr": "0.5",
+      "expected": "0.5"
+    },
+    {
+      "valueRepr": "1e21",
+      "expected": "1e+21"
+    },
+    {
+      "valueRepr": "1e-7",
+      "expected": "1e-7"
+    },
+    {
+      "valueRepr": "1.5e-7",
+      "expected": "1.5e-7"
+    },
+    {
+      "valueRepr": "-0.0",
+      "expected": "0"
+    },
+    {
+      "valueRepr": "0.0",
+      "expected": "0"
+    },
+    {
+      "valueRepr": "1e20",
+      "expected": "100000000000000000000"
+    },
+    {
+      "valueRepr": "1e-6",
+      "expected": "0.000001"
+    },
+    {
+      "valueRepr": "0.000001",
+      "expected": "0.000001"
+    },
+    {
+      "valueRepr": "123456789.123",
+      "expected": "123456789.123"
+    },
+    {
+      "valueRepr": "3.141592653589793",
+      "expected": "3.141592653589793"
+    },
+    {
+      "valueRepr": "0.30000000000000004",
+      "expected": "0.30000000000000004"
+    },
+    {
+      "valueRepr": "5e-324",
+      "expected": "5e-324"
+    },
+    {
+      "valueRepr": "1.7976931348623157e308",
+      "expected": "1.7976931348623157e+308"
+    },
+    {
+      "valueRepr": "-2.5e-8",
+      "expected": "-2.5e-8"
+    },
+    {
+      "valueRepr": "1234567890123456789012",
+      "expected": "1.2345678901234568e+21"
+    },
+    {
+      "valueRepr": "-77.25",
+      "expected": "-77.25"
+    },
+    {
+      "valueRepr": "38.0",
+      "expected": "38"
+    },
+    {
+      "valueRepr": "6378137.0",
+      "expected": "6378137"
+    }
+  ]
+}

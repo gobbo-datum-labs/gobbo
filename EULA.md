@@ -1,18 +1,22 @@
 # Supplemental End User License Agreement — Gobbo SDK Marks, Nomenclature, and STAMP Format
 
-**Effective:** 2026-04-27  
-**Licensor:** Gobbo Datum Labs (“**GDL**”)  
+**Version:** 1.1  
+**Effective:** 2026-12-18  
+**Licensor:** Gobbo Datum Labs, a Wyoming corporation (“**GDL**”)  
 **Contact:** support@gobbodatumlabs.com  
+**Adopted and authorized by:** Adam Gobbo, for Gobbo Datum Labs  
 
 ---
 
 ## IMPORTANT — READ BEFORE DOWNLOADING OR USING THE SDKs
 
-**Not legal advice.** This document is a **draft** contractual template. **Gobbo Datum Labs must have it reviewed and finalized by qualified counsel** licensed in the **State of Delaware** (and elsewhere as needed) before relying on it. **No warranty** is made that any clause will be enforced as written by the **Court of Chancery of the State of Delaware**, any other Delaware court, or any court in the United States. **Enforceability** depends on facts, procedure, unconscionability, consumer protection law, federal preemption, and other doctrines.
+**Relationship to Apache License 2.0.** The **Gobbo SDK** — the software, specifications, conformance vectors, and documentation that GDL publishes in the repository [github.com/gobbo-datum-labs/gobbo](https://github.com/gobbo-datum-labs/gobbo), every package GDL builds from that repository under the name `gobbo` or `com.gobbodatumlabs:gobbo` on any package registry (such as PyPI, npm, crates.io, and Maven Central), the Go module and Swift package served from that repository, and any copy GDL delivers through [www.gobbodatumlabs.com](https://www.gobbodatumlabs.com), in every version and in source or built form (the “**Licensed Materials**”) — is **also** licensed under the **Apache License, Version 2.0** (“**Apache-2.0**”) for purposes of **copyright in the code**. **Nothing in Apache-2.0 grants** rights to use **GDL’s names, brands, or nomenclature** except as stated in Apache-2.0 §6 (trademarks). **This Agreement supplements** Apache-2.0 and imposes **additional, independent obligations** regarding **trademarks, nomenclature, and the STAMP Format** when you **download, install, access, reproduce, distribute, or otherwise use** the Licensed Materials. If you **do not accept** this Agreement, **do not download or use** the Licensed Materials.
 
-**Relationship to Apache License 2.0.** The software in `gobbo-stamp-sdk`, `gobbo-datum-sdk`, and related materials (the “**Licensed Materials**”) is **also** licensed under the **Apache License, Version 2.0** (“**Apache-2.0**”) for purposes of **copyright in the code**. **Nothing in Apache-2.0 grants** rights to use **GDL’s names, brands, or nomenclature** except as stated in Apache-2.0 §6 (trademarks). **This Agreement supplements** Apache-2.0 and imposes **additional, independent obligations** regarding **trademarks, nomenclature, and the STAMP Format** when you **download, install, access, reproduce, distribute, or otherwise use** the Licensed Materials. If you **do not accept** this Agreement, **do not download or use** the Licensed Materials.
+**Electronic acceptance.** By **downloading, installing, cloning, or using** any Licensed Materials—**through any channel, including a package registry, the repository, or [www.gobbodatumlabs.com](https://www.gobbodatumlabs.com)**—you (“**Licensee**”) **acknowledge receipt** of this Agreement, **agree to be bound by it**, and, if acting on behalf of an entity, represent that you have authority to bind that entity.
 
-**Electronic acceptance.** By **downloading, installing, cloning, or using** any Licensed Materials—**including through a paid or membership-gated channel such as [www.secure-envelope.com](https://www.secure-envelope.com)**—you (“**Licensee**”) **acknowledge receipt** of this Agreement and, if acting on behalf of an entity, represent that you have authority to bind that entity.
+**Notice.** This Agreement is published at the root of the repository as `EULA.md`, travels inside the packages GDL builds for PyPI, npm, crates.io, and Maven Central, and is named at the top of the README of each language’s SDK.
+
+**Consideration.** GDL makes the Licensed Materials available, and permits the use of its names as set out below, in exchange for Licensee’s promises in this Agreement.
 
 ---
 
@@ -32,9 +36,9 @@
 
 **Descriptive language** (e.g. “octree path,” “voxel,” “ECEF,” “subdivision”) may appear **in explanatory prose** **if and only if** the **formal designation** of the proprietary datum framework, when stated, uses **only** the strings in §1.2.
 
-1.3 **“STAMP”** means the **specific ingestion and interchange format**, **record structure**, and **related protocol surfaces** designated by GDL as **STAMP** in official documentation and OpenAPI contracts—not a generic “data point,” “observation,” “message,” “row,” or “event” **when referring to that format by name**.
+1.3 **“STAMP”** means the **specific ingestion and interchange format**, **record structure**, and **related protocol surfaces** designated by GDL as **STAMP** in official documentation and in the published specification (the `spec/` directory of the repository)—not a generic “data point,” “observation,” “message,” “row,” or “event” **when referring to that format by name**.
 
-1.4 **“STAMP Format”** means the **canonical, specified** STAMP representation required for interoperability within the **Gobbo / Secure Envelope** ecosystem for STAMP ingestion and reads.
+1.4 **“STAMP Format”** means the **canonical, specified** STAMP representation required for interoperability within the **Gobbo** ecosystem for STAMP ingestion and reads.
 
 1.5 **“E-STAMP”** means the **derived / refined STAMP-class outputs** designated by GDL as **E-STAMP** in official documentation (companion mark to STAMP).
 
@@ -70,6 +74,10 @@
 
 ---
 
+4.3 **Pass-through.** Licensee **shall include** a copy of this Agreement, unmodified, with every copy of the Licensed Materials, and of any work containing them, that Licensee distributes, together with the `LICENSE`, `NOTICE`, and `ATTRIBUTION.md` files.
+
+---
+
 ## 5. Term, breach, suspension
 
 5.1 **Term.** This Agreement begins on first use of Licensed Materials and continues until terminated.
@@ -84,11 +92,11 @@
 
 ## 6. Governing law; jurisdiction; venue
 
-6.1 **Governing law.** This Agreement is governed by the **laws of the State of Delaware**, **without regard to** conflict-of-law rules that would apply another jurisdiction’s law.
+6.1 **Governing law.** This Agreement is governed by the **laws of the State of Wyoming**, **without regard to** conflict-of-law rules that would apply another jurisdiction’s law.
 
-6.2 **Jurisdiction and venue.** Subject to applicable federal law, Licensee **consents** to the **personal jurisdiction** of the **state courts of the State of Delaware** and the **United States District Court for the District of Delaware** for any action **arising out of or relating to** this Agreement or Licensee’s use of the Licensed Materials **in connection with** the obligations in §§2–4. Licensee **waives** any objection to venue in those courts **except** where **validly prohibited** by applicable statute or public policy.
+6.2 **Jurisdiction and venue.** Subject to applicable federal law, Licensee **consents** to the **personal jurisdiction** of the **state courts of the State of Wyoming** and the **United States District Court for the District of Wyoming** for any action **arising out of or relating to** this Agreement or Licensee’s use of the Licensed Materials **in connection with** the obligations in §§2–4. Licensee **waives** any objection to venue in those courts **except** where **validly prohibited** by applicable statute or public policy.
 
-6.3 **Court of Chancery.** To the extent a claim seeks **equitable relief** (including **injunctive relief**) and the **Court of Chancery of the State of Delaware** has **subject-matter jurisdiction**, Licensee **consents** to suit there **for such equitable claims**. **GDL acknowledges** that Chancery **does not** hear all categories of disputes; §6.2 remains **operative** for damages and other claims **outside** Chancery’s jurisdiction.
+6.3 **Equitable relief.** To the extent a claim seeks **equitable relief** (including **injunctive relief**) and the **Chancery Court of the State of Wyoming** has **subject-matter jurisdiction**, Licensee **consents** to suit there **for such equitable claims**. **GDL acknowledges** that the Chancery Court **does not** hear all categories of disputes; §6.2 remains **operative** for damages and other claims **outside** the Chancery Court’s jurisdiction.
 
 ---
 
@@ -101,6 +109,10 @@
 7.3 **Entire agreement (marks/nomenclature).** For **marks and nomenclature obligations** in §§2–4, this document is the **entire agreement** between the parties **on those subjects** as delivered with the Licensed Materials, **subject to** Apache-2.0 for **copyright license** scope.
 
 7.4 **Export.** Licensee complies with **U.S. export** and sanctions laws.
+
+7.5 **Versions.** GDL may publish a new version of this Agreement. The version delivered with a given copy of the Licensed Materials governs that copy.
+
+7.6 **Notices and permissions.** Requests for written permission under this Agreement, and notices to GDL, go to the contact address at the top of this Agreement.
 
 ---
 
@@ -122,4 +134,4 @@ Use **only** these strings for **Covered Gobbo References**:
 
 ---
 
-*Draft for counsel review. Gobbo Datum Labs. Copyright 2026 Gobbo Datum Labs.*
+*Gobbo SDK Supplemental End User License Agreement, version 1.1, effective 2026-12-18. Copyright 2026 Gobbo Datum Labs.*

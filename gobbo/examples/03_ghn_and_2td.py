@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Lesson 2/6 companion — the GHN local frame vs global Gobbo 2TD angles.
 
 Run:  python 03_ghn_and_2td.py        (requires: pip install gobbo)

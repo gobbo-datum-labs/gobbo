@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """P0.1 / P0.4: create_stamp_batch auth headers + Idempotency-Key; P0.3 repr.
 
 Stdlib ``unittest``; requires the ``http`` extra (``requests``) and skips

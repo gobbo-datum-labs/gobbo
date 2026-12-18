@@ -23,10 +23,34 @@ and that sentence template is **frozen** so every producer in the world
 renders the identical text for the identical fact:
 
 ```
-At {voxel}@{depth} at {timeIso}, {assignment}'s {metric} of {value}.
+At {voxel}@{depth} at {timeIso}, {assignment}'s {metric} of {value}[ ±{error}][, per {source}].
 ```
 
-> At 5271003@20 at 2026-01-01T12:00:00.000Z, nexrad:KTLX's reflectivity_dbz of 45 dBZ.
+> At 5271003@20 at 2026-01-01T12:00:00.000Z, nexrad:KTLX's reflectivity_dbz of 45 dBZ ±1, per noaa.nexrad.
+
+The value carries its **unit** and its **± error**, and the sentence names its
+**source**, so every STAMP is a sentence you can check. (Both are optional:
+leave them out and the sentence simply ends after the value.)
+
+A forecast is the same sentence in the **future tense**. That is an
+**E-STAMP**:
+
+> At 52@22 at 2026-12-18T03:00:00.000Z, callsign:GDL1's ground_speed will be 450 kt ±5, per gdl.forecast, issued 2026-12-18T02:00:00.000Z.
+
+When the real STAMP arrives, the two are compared and the forecast is scored:
+
+```python
+forecast = gobbo.create_estamp(lat=13.4834, lon=144.7967, alt=10668, depth=22,
+    valid_at=1797562800000, issued_at=1797559200000,
+    assignment="callsign:GDL1", metric="ground_speed",
+    point=450, point_error=5, point_unit="kt", source="gdl.forecast")
+observed = gobbo.create_stamp(lat=13.4834, lon=144.7967, alt=10668, depth=22,
+    temporal=1797562800000, assignment="callsign:GDL1", metric="ground_speed",
+    point=452, point_error=3, point_unit="kt", source="adsb.lol")
+print(gobbo.score_estamp(forecast, observed).sentence)
+# gdl.forecast's forecast of callsign:GDL1's ground_speed was 450 kt; adsb.lol
+# observed 452 kt, an error of 2 kt, within its ±, 3600 s ahead.
+```
 
 That readability is deliberate: language models and search systems can
 consume STAMPs directly, with zero custom schema work.
@@ -79,7 +103,7 @@ stamp_id = gobbo.compute_stamp_id_v2(gobbo.CanonicalStampInputV2(
     assignment="callsign:GDL1",
     metric="motion.delta_g_peak",
     point="0.42",
-    source="unitedsa.motion",
+    source="gobbosa.motion",
     created_at_ms=1752444000123,
     path_oct="5222222126004010350053",
     lat=38.5, lon=-77.25, alt=100.5,

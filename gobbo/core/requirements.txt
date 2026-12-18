@@ -1,6 +1,0 @@
-pyproj
-mgrs
-laspy
-rasterio
-shapely
-mpmath

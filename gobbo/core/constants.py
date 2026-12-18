@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """
 Frozen ``gobbo:v1`` constants — single Python source (parity with ``lib/gobbo.ts`` / ``lib/datum-conformance.ts``).
 
@@ -12,7 +15,7 @@ import hashlib
 WGS84_A = 6378137.0
 WGS84_B = 6356752.314245
 
-# Root cube (meters) — frozen
+# Root Gobbo Voxel (meters) — frozen
 ROOT_METERS = 1_000_000_000.0
 CENTER_METERS = ROOT_METERS / 2.0
 
@@ -26,7 +29,7 @@ CONTAINMENT_MARGIN_FACTOR = 0.15
 
 DATUM_ID = "gobbo:v1"
 
-# Must match ``lib/stamp-canonical.ts`` / ``docs/GOBBO_DATUM_V1_FROZEN_CONSTANTS.md``
+# Must match the TypeScript reference (``ts/src/stamp-canonical.ts``)
 DATUM_PARAMS_HASH = "4314894cc5878ba496064f57444fc74b2dcb950a59c30939c00824ddb49a5e3e"
 
 

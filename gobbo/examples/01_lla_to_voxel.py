@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """Lesson 1/3 companion — encode LLA into a Gobbo voxel and decode it back.
 
 Run:  python 01_lla_to_voxel.py        (requires: pip install gobbo)
@@ -16,7 +19,7 @@ print(f"                pathOct={path_oct}")
 # Every prefix of pathOct is an ancestor voxel:
 print(f"parent voxel:   pathOct={path_oct[:-1]} @ depth {depth - 1}")
 
-# --- Honest depth: let the Sphere-in-Cube rule pick from GPS precision ---
+# --- Honest depth: let the Sphere-in-Voxel rule pick from GPS precision ---
 for precision_m in (0.02, 5.0, 50.0):
     d = gobbo.gobbo_depth_for_precision_lla(LAT, LON, ALT, precision_m)
     edge = 1_000_000_000 / (2**d)

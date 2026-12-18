@@ -24,10 +24,10 @@ Points are great for navigation, but they have a problem when you want to
 
 ## The Gobbo idea: a shared address book for volume
 
-The **Gobbo 9D Voxel Datum** starts with one giant cube — 1,000,000 km on a
-side, centered exactly at Earth's center, aligned to the ECEF axes. That cube
-splits into 8 children, each child splits into 8 again, and so on, up to
-60 levels deep. Every cube at every level is a **voxel** (a volume pixel) with
+The **Gobbo 9D Voxel Datum** starts with one giant Gobbo Voxel, 1,000,000 km on a
+side, centred exactly at Earth's centre, aligned to the ECEF axes. That root
+voxel splits into 8 children, each child splits into 8 again, and so on, up to
+60 levels deep. Every box at every level is a **Gobbo Voxel** (a volume pixel) with
 a permanent, computable identity.
 
 - Nobody "creates" voxels. They all already exist, defined by pure math.
@@ -39,7 +39,7 @@ a permanent, computable identity.
 
 An analogy: latitude/longitude is a GPS pin. Gobbo is a **postal system for
 three-dimensional space** — every volume of the world (and the space around
-it, out to beyond the Moon's distance in the cube's corners) already has an
+it, out to beyond the Moon's distance) already has an
 address, at every size scale from ~1,000,000 km down to less than a
 nanometer.
 
@@ -52,8 +52,8 @@ Once places have stable, shared, nestable identities, you can:
 - **Merge data from anyone** — two sensors that observed the same voxel
   produce records that land in the same "bucket" without coordination.
 - **Choose honesty about uncertainty** — a fuzzy GPS fix gets a bigger voxel,
-  a survey-grade fix gets a tiny one. The rule (Sphere-in-Cube, Lesson 3) is:
-  the cube must fully contain your uncertainty sphere. The cube encapsulates
+  a survey-grade fix gets a tiny one. The rule (Sphere-in-Voxel, Lesson 3) is:
+  the Gobbo Voxel must fully contain your uncertainty sphere. The Gobbo Voxel encapsulates
   the sphere — never the reverse.
 - **Feed AI systems** — a STAMP reads as one plain sentence
   (`At {voxel}@{depth} at {time}, {assignment}'s {metric} of {value}.`),
@@ -64,8 +64,8 @@ Once places have stable, shared, nestable identities, you can:
 
 - It does **not** replace latitude/longitude — it is built *on top of* the
   WGS-84 ellipsoid and ECEF. You will keep using LLA as input.
-- It is **not** a map projection. Nothing is flattened or distorted; the cube
-  lives in true 3D Earth-fixed space.
+- It is **not** a map projection. Nothing is flattened or distorted; the root
+  voxel lives in true 3D Earth-fixed space.
 - It is **not** a blockchain or ledger. Determinism does the work that a
   ledger would: identical facts hash to identical IDs, no consensus needed.
 
@@ -73,9 +73,9 @@ Once places have stable, shared, nestable identities, you can:
 
 | Term | Meaning |
 |------|---------|
-| **Voxel** | A cube of space with a permanent computable identity |
-| **Datum** | The reference definition everyone shares (the root cube + rules) |
-| **Depth** | How many times the root cube was split to reach your voxel |
+| **Voxel** | A box of space with a permanent computable identity |
+| **Datum** | The reference definition everyone shares (the root Gobbo Voxel + rules) |
+| **Depth** | How many times the root Gobbo Voxel was split to reach your voxel |
 | **STAMP** | An immutable fact attached to a voxel + time (Lesson 4) |
 
 ---

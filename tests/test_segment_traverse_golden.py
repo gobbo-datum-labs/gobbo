@@ -1,8 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Gobbo Datum Labs.
+
 """P1.10: segment traversal path_int sequence matches TS golden JSON.
 
 Stdlib only: runs under plain ``python3 -m unittest`` (pytest also collects
-it). Skipped outside the monorepo (the TS golden fixture lives at
-lib/__tests__/fixtures/segment-traverse-golden.json).
+it). The fixture is the shared conformance pack:
+conformance/segment-traverse-golden.json.
 """
 
 from __future__ import annotations
@@ -14,13 +17,13 @@ from pathlib import Path
 from gobbo.core.gobbo import gobbo_from_ecef
 from gobbo.core.voxel_traverse import traverse_voxels_between_ecef
 
-_REPO_ROOT = Path(__file__).resolve().parents[4]
-_GOLDEN = _REPO_ROOT / "lib" / "__tests__" / "fixtures" / "segment-traverse-golden.json"
+#: Shared conformance pack (every language tests against these same files).
+_GOLDEN = Path(__file__).resolve().parents[1] / "conformance" / "segment-traverse-golden.json"
 
 _CASE_IDS = ("degenerate-bixby", "coast-coast-d10", "ok-multi-d18")
 
 
-@unittest.skipUnless(_GOLDEN.is_file(), "TS golden fixture not present outside the monorepo")
+@unittest.skipUnless(_GOLDEN.is_file(), "conformance pack not present")
 class TestSegmentTraverseGolden(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
