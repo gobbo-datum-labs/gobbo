@@ -6,15 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-18
+
+The first release with the final supplemental terms (version 1.2, Wyoming
+law) on every registry, and the first published from GitHub to npm. The
+language and converter work listed here was already in the 3.1.0 tag.
+
 ### Changed — the supplemental terms are final
 
-- `EULA.md` is version 1.1, effective 18 December 2026, adopted by Gobbo
+- `EULA.md` is version 1.2, effective 18 December 2026, adopted by Gobbo
   Datum Labs, a Wyoming corporation. It names the SDK as it is published
   today, in every language. The permitted names and the STAMP naming rules
   are unchanged.
 - The terms are governed by the laws of the State of Wyoming, with the state
   courts of Wyoming and the United States District Court for the District of
   Wyoming as the venue.
+- The TypeScript package is published on npm as `@gobbodatumlabs/gobbo`
+  (`npm install @gobbodatumlabs/gobbo`). The supplemental terms name it.
 - The terms now travel inside the Python wheel, the npm package, the Rust
   crate and the JVM jar, and each language's README names them at the top.
 
@@ -89,7 +97,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   lead time, combined ±, z and whether the forecast's ± held, with a
   one-sentence result. It refuses pairs that are not the same place, time,
   subject, metric and unit.
-- **TypeScript SDK in this repository (`ts/`, npm package `gobbo`).** The
+- **TypeScript SDK in this repository (`ts/`, npm package `@gobbodatumlabs/gobbo`).** The
   same datum, `stamp_id`, sentence, E-STAMP and scoring as Python, held to
   the same `conformance/` pack in CI. A publish workflow for npm is included.
 - CLI: `gobbo stamp-sentence` takes `--point-unit`, `--point-error`,

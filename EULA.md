@@ -1,6 +1,6 @@
 # Supplemental End User License Agreement — Gobbo SDK Marks, Nomenclature, and STAMP Format
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Effective:** 2026-12-18  
 **Licensor:** Gobbo Datum Labs, a Wyoming corporation (“**GDL**”)  
 **Contact:** support@gobbodatumlabs.com  
@@ -10,7 +10,7 @@
 
 ## IMPORTANT — READ BEFORE DOWNLOADING OR USING THE SDKs
 
-**Relationship to Apache License 2.0.** The **Gobbo SDK** — the software, specifications, conformance vectors, and documentation that GDL publishes in the repository [github.com/gobbo-datum-labs/gobbo](https://github.com/gobbo-datum-labs/gobbo), every package GDL builds from that repository under the name `gobbo` or `com.gobbodatumlabs:gobbo` on any package registry (such as PyPI, npm, crates.io, and Maven Central), the Go module and Swift package served from that repository, and any copy GDL delivers through [www.gobbodatumlabs.com](https://www.gobbodatumlabs.com), in every version and in source or built form (the “**Licensed Materials**”) — is **also** licensed under the **Apache License, Version 2.0** (“**Apache-2.0**”) for purposes of **copyright in the code**. **Nothing in Apache-2.0 grants** rights to use **GDL’s names, brands, or nomenclature** except as stated in Apache-2.0 §6 (trademarks). **This Agreement supplements** Apache-2.0 and imposes **additional, independent obligations** regarding **trademarks, nomenclature, and the STAMP Format** when you **download, install, access, reproduce, distribute, or otherwise use** the Licensed Materials. If you **do not accept** this Agreement, **do not download or use** the Licensed Materials.
+**Relationship to Apache License 2.0.** The **Gobbo SDK** — the software, specifications, conformance vectors, and documentation that GDL publishes in the repository [github.com/gobbo-datum-labs/gobbo](https://github.com/gobbo-datum-labs/gobbo), every package GDL builds from that repository under the name `gobbo`, `@gobbodatumlabs/gobbo`, or `com.gobbodatumlabs:gobbo` on any package registry (such as PyPI, npm, crates.io, and Maven Central), the Go module and Swift package served from that repository, and any copy GDL delivers through [www.gobbodatumlabs.com](https://www.gobbodatumlabs.com), in every version and in source or built form (the “**Licensed Materials**”) — is **also** licensed under the **Apache License, Version 2.0** (“**Apache-2.0**”) for purposes of **copyright in the code**. **Nothing in Apache-2.0 grants** rights to use **GDL’s names, brands, or nomenclature** except as stated in Apache-2.0 §6 (trademarks). **This Agreement supplements** Apache-2.0 and imposes **additional, independent obligations** regarding **trademarks, nomenclature, and the STAMP Format** when you **download, install, access, reproduce, distribute, or otherwise use** the Licensed Materials. If you **do not accept** this Agreement, **do not download or use** the Licensed Materials.
 
 **Electronic acceptance.** By **downloading, installing, cloning, or using** any Licensed Materials—**through any channel, including a package registry, the repository, or [www.gobbodatumlabs.com](https://www.gobbodatumlabs.com)**—you (“**Licensee**”) **acknowledge receipt** of this Agreement, **agree to be bound by it**, and, if acting on behalf of an entity, represent that you have authority to bind that entity.
 
@@ -134,4 +134,4 @@ Use **only** these strings for **Covered Gobbo References**:
 
 ---
 
-*Gobbo SDK Supplemental End User License Agreement, version 1.1, effective 2026-12-18. Copyright 2026 Gobbo Datum Labs.*
+*Gobbo SDK Supplemental End User License Agreement, version 1.2, effective 2026-12-18. Copyright 2026 Gobbo Datum Labs.*

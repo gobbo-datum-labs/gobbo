@@ -7,11 +7,11 @@ Same math, same ids and same sentences as the Python package `gobbo`, proven
 by the shared [conformance pack](../conformance/README.md).
 
 ```bash
-npm install gobbo
+npm install @gobbodatumlabs/gobbo
 ```
 
 ```ts
-import { createStamp, createEStamp, scoreEStamp, computeGobbo, computePathOct } from "gobbo";
+import { createStamp, createEStamp, scoreEStamp, computeGobbo, computePathOct } from "@gobbodatumlabs/gobbo";
 
 // Position → Gobbo Voxel (exact on every platform)
 const voxel = computeGobbo(40.6413, -73.7781, 4.0, 30);
