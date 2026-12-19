@@ -106,9 +106,11 @@ object StampVector {
         return out
     }
 
-    private fun hashText(vec: DoubleArray, block: StampVectorTextBlock, text: String?) {
+    private fun hashText(vec: DoubleArray, block: StampVectorTextBlock, text: String?, asWritten: Boolean) {
         if (text.isNullOrEmpty()) return
-        val data = Gobbo.normalizeField(block.field, text).toByteArray(Charsets.UTF_8)
+        // asWritten is the size line (spec/STAMP_LINE_4.md): the letters are
+        // hashed exactly as written. Every earlier line normalises them first.
+        val data = (if (asWritten) text else Gobbo.normalizeField(block.field, text)).toByteArray(Charsets.UTF_8)
         val prefix = "$VERSION|${block.field}|".toByteArray(Charsets.US_ASCII)
         val features = ArrayList<ByteArray>()
         features.add(byteArrayOf('='.code.toByte()) + data)
@@ -123,7 +125,9 @@ object StampVector {
     }
 
     /** The STAMP vector (`stampvec:1`) from the members of a STAMP record. */
-    fun build(i: StampVectorInput): DoubleArray {
+    fun build(i: StampVectorInput): DoubleArray = build(i, false)
+
+    internal fun build(i: StampVectorInput, asWritten: Boolean): DoubleArray {
         if (i.depth < 0 || i.depth > 60) throw GobboException("depth must be an integer 0 to 60, got ${i.depth}")
         val depth = i.depth.toInt()
         if (!allDigits(i.pathInt)) throw GobboException("pathInt is not a non-negative integer: \"${i.pathInt}\"")
@@ -163,7 +167,7 @@ object StampVector {
 
         val pointText = if (i.pointValue.isNullOrEmpty()) i.point else i.pointValue
         val texts = listOf(i.assignment, i.metric, pointText, i.pointUnit, i.source)
-        TEXT_BLOCKS.forEachIndexed { k, block -> hashText(vec, block, texts[k]) }
+        TEXT_BLOCKS.forEachIndexed { k, block -> hashText(vec, block, texts[k], asWritten) }
         return vec
     }
 }

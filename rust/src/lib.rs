@@ -25,10 +25,13 @@ use alloc::string::String;
 
 mod canonical;
 mod datum;
+mod directions;
 mod estamp;
 pub mod ffi;
 mod fmath;
 mod line3;
+mod line4;
+mod levels;
 mod sentence;
 mod vector;
 
@@ -38,6 +41,9 @@ pub use canonical::{
 };
 pub use datum::*;
 pub use line3::*;
+pub use line4::*;
+pub use levels::*;
+pub use directions::*;
 pub use estamp::{score_estamp, EStampScore, ScorableStamp, FACT_KIND_ESTIMATE};
 pub use sentence::{build_stamp_sentence, format_time_phrase, SentenceInput, Tense};
 pub use vector::{

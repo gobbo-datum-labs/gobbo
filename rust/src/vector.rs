@@ -152,12 +152,21 @@ fn tokens(data: &[u8]) -> Vec<Vec<u8>> {
     out
 }
 
-fn hash_text(vec: &mut [f64], field: &str, start: usize, length: usize, text: Option<&str>) -> Result<(), GobboError> {
+fn hash_text(
+    vec: &mut [f64],
+    field: &str,
+    start: usize,
+    length: usize,
+    text: Option<&str>,
+    as_written: bool,
+) -> Result<(), GobboError> {
     let text = match text {
         Some(t) if !t.is_empty() => t,
         _ => return Ok(()),
     };
-    let nfc = normalize_field(field, text)?;
+    // `as_written` is the size line (spec/STAMP_LINE_4.md): the letters are
+    // hashed exactly as written. Every earlier line normalises them first.
+    let nfc = if as_written { text.to_string() } else { normalize_field(field, text)? };
     let data = nfc.as_bytes();
     let prefix = format!("{STAMP_VECTOR_VERSION}|{field}|");
     let mut features: Vec<Vec<u8>> = vec![[b"=".as_slice(), data].concat()];
@@ -177,6 +186,15 @@ fn hash_text(vec: &mut [f64], field: &str, start: usize, length: usize, text: Op
 
 /// The STAMP vector (`stampvec:1`) from the members of a STAMP record.
 pub fn build_stamp_vector(i: &StampVectorInput) -> Result<Vec<f64>, GobboError> {
+    build_vector(i, false)
+}
+
+/// The same vector with the letters hashed exactly as written (the size line).
+pub(crate) fn build_stamp_vector_as_written(i: &StampVectorInput) -> Result<Vec<f64>, GobboError> {
+    build_vector(i, true)
+}
+
+fn build_vector(i: &StampVectorInput, as_written: bool) -> Result<Vec<f64>, GobboError> {
     if !(0..=60).contains(&i.depth) {
         return err(format!("depth must be an integer 0 to 60, got {}", i.depth));
     }
@@ -243,7 +261,7 @@ pub fn build_stamp_vector(i: &StampVectorInput) -> Result<Vec<f64>, GobboError> 
         i.source.as_deref(),
     ];
     for (block, text) in STAMP_VECTOR_TEXT_BLOCKS.iter().zip(texts) {
-        hash_text(&mut vec, block.0, block.1, block.2, text)?;
+        hash_text(&mut vec, block.0, block.1, block.2, text, as_written)?;
     }
     Ok(vec)
 }

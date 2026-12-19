@@ -19,3 +19,6 @@ export * from "./stamp-sentence.js";
 export * from "./estamp.js";
 export * from "./stamp-vector.js";
 export * from "./line3.js";
+export * from "./line4.js";
+export * from "./levels.js";
+export * from "./directions.js";

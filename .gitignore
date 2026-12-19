@@ -16,3 +16,4 @@ venv/
 
 # Swift
 /.build
+.build/

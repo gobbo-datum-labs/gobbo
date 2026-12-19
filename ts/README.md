@@ -52,6 +52,7 @@ console.log(scoreEStamp(forecast, seen).sentence);
 | `gobbo/stamp-vector` | `buildStampVector`: the STAMP vector, the same 512 numbers for the same STAMP data in every language |
 | `gobbo/collection` | `createStamp`, `createEStamp`, `CollectionClient` (Gobbo STAMP API) |
 | `gobbo/gobbo-voxel-traverse`, `gobbo/gobbo-traverse-tilt` | voxels along a segment; Gobbo Azimuth / Tilt / distance |
+| `gobbo/directions` | directions by whole numbers (`bigint`): `directionFrame`, `toNed`, `fromNed`, `headingToGobbo`, `gobboToHeading` and the rest, in the Gobbo frame (`"gobbo"`: G-Line, H-Plane, N-Line) or the drone frame (`"drone"`: true north, straight down through the ellipsoid); whole picometres and picodegrees ([`spec/DIRECTIONS.md`](../spec/DIRECTIONS.md)) |
 
 No runtime dependencies. Node 18 or later; hashing uses `node:crypto`.
 

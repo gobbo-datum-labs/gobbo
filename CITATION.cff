@@ -21,7 +21,7 @@ authors:
 repository-code: "https://github.com/gobbo-datum-labs/gobbo"
 url: "https://github.com/gobbo-datum-labs/gobbo"
 license: "Apache-2.0"
-version: "4.0.0"
+version: "4.1.0"
 date-released: "2026-12-19"
 keywords:
   - gobbo

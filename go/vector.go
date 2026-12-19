@@ -152,13 +152,18 @@ func vectorTokens(data []byte) [][]byte {
 	return out
 }
 
-func vectorHashText(vec []float64, block StampVectorTextBlock, text *string) error {
+func vectorHashText(vec []float64, block StampVectorTextBlock, text *string, asWritten bool) error {
 	if text == nil || *text == "" {
 		return nil
 	}
-	nfc, err := normalizeField(block.Field, *text)
-	if err != nil {
-		return err
+	// asWritten is the size line (spec/STAMP_LINE_4.md): the letters are
+	// hashed exactly as written. Every earlier line normalises them first.
+	nfc := *text
+	if !asWritten {
+		var err error
+		if nfc, err = normalizeField(block.Field, *text); err != nil {
+			return err
+		}
 	}
 	data := []byte(nfc)
 	prefix := []byte(StampVectorVersion + "|" + block.Field + "|")
@@ -181,6 +186,10 @@ func vectorHashText(vec []float64, block StampVectorTextBlock, text *string) err
 // BuildStampVector returns the STAMP vector (stampvec:1) for the members of
 // a STAMP record.
 func BuildStampVector(i StampVectorInput) ([]float64, error) {
+	return buildStampVector(i, false)
+}
+
+func buildStampVector(i StampVectorInput, asWritten bool) ([]float64, error) {
 	if i.Depth < 0 || i.Depth > 60 {
 		return nil, fmt.Errorf("depth must be an integer 0 to 60, got %d", i.Depth)
 	}
@@ -258,7 +267,7 @@ func BuildStampVector(i StampVectorInput) ([]float64, error) {
 	}
 	texts := [5]*string{&i.Assignment, &i.Metric, pointText, i.PointUnit, i.Source}
 	for k, block := range StampVectorTextBlocks {
-		if err := vectorHashText(vec, block, texts[k]); err != nil {
+		if err := vectorHashText(vec, block, texts[k], asWritten); err != nil {
 			return nil, err
 		}
 	}

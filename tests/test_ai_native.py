@@ -171,20 +171,102 @@ class AssistantToolTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mcp_server.locate(0, 0, depth=10, precision_m=5)
 
-    def test_make_stamp_and_score(self):
-        s = mcp_server.make_stamp(
-            13.48, 144.79, "2026-12-18T03:00:00Z", "metar:PGUM", "temperature", "29.4",
-            unit="Cel", error=0.5, source="noaa.metar",
+    def test_locate_sizes_from_the_stated_error(self):
+        # The size line: a 5 m error is depth 26 everywhere, the equator included.
+        for lat, lon in ((0.0, 10.0), (0.0, 0.0), (13.48, 144.79), (-89.9, 179.9)):
+            self.assertEqual(mcp_server.locate(lat, lon, precision_m=5)["depth"], 26)
+        # No error stated: the position is read as exact.
+        self.assertEqual(mcp_server.locate(13.48, 144.79)["depth"], 60)
+        # No height stated: the point on the ellipsoid, not a made-up height.
+        self.assertEqual(
+            mcp_server.locate(13.48, 144.79, precision_m=5),
+            mcp_server.locate(13.48, 144.79, 0.0, precision_m=5),
         )
-        self.assertTrue(s["sentence"].endswith("metar:PGUM's temperature of 29.4 Cel ±0.5, per noaa.metar."))
+        for bad in (0, -1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                mcp_server.locate(13.48, 144.79, precision_m=bad)
+
+    #: The sample record of docs/PHONES.md, as the assistant tool is given it.
+    PHONE = dict(
+        lat=13.4443, lon=144.7937, alt_m=85, position_error_m=5, time="2026-12-19T10:20:17.123Z",
+        assignment="phone:demo-1", metric="true_heading_deg", value="271.5", error=3,
+        source="phone-guide", fact_kind="raw_measurement", created_at_ms=1797675617623,
+    )
+
+    def test_make_stamp_writes_the_size_line(self):
+        s = mcp_server.make_stamp(**self.PHONE)
+        self.assertEqual(s["stampLine"], "stampv:4")
+        self.assertEqual(s["depth"], 26)
+        self.assertEqual(s["temporal"], "2026-12-19T10:20:17.123")
+        self.assertEqual(s["address"], "gv1:26:134924688922145116500449:50")
+        self.assertEqual(s["stampId"], "44a1cebbc18b0f8a416fdfdd04b65ae9b05286a3473700cd91b666b537c7b0ad")
+        self.assertEqual(s["factId"], "d089e1da89f23277c790afe5293d8edbf3e2c40665671f83967260a50bd85bf6")
+        self.assertEqual(len(s["pathOct"]), 26)
         self.assertNotIn("vector", s)
-        again = dict(lat=13.48, lon=144.79, time="2026-12-18T03:00:00Z", assignment="metar:PGUM",
-                     metric="temperature", value="29.4", unit="Cel", error=0.5, source="noaa.metar")
-        v1 = mcp_server.make_stamp(**again, include_vector=True)["vector"]
-        v2 = mcp_server.make_stamp(**again, include_vector=True)["vector"]
-        self.assertEqual(len(v1), 512)
-        self.assertEqual(v1, v2)
-        self.assertEqual(v1[10:14], [1.0, 29.4, 1.0, 0.5])
+        self.assertNotIn("sentence", s)
+        # The same record through the library gives the same answer.
+        from gobbo.core import line4
+
+        direct = line4.make_record(
+            time="2026-12-19T10:20:17.123", assignment="phone:demo-1", metric="true_heading_deg",
+            point="271.5", source="phone-guide", created_at_ms=1797675617623, fact_kind="raw_measurement",
+            lat=13.4443, lon=144.7937, alt=85.0, position_error=5.0, point_error=3.0,
+        )
+        self.assertEqual({k: s[k] for k in direct.to_dict()}, direct.to_dict())
+        # A Unix count is read only with its unit.
+        counted = mcp_server.make_stamp(**{**self.PHONE, "time": "1797675617123", "time_unit": "ms"})
+        self.assertEqual(counted["stampId"], s["stampId"])
+        # Made a second time: a new record, the same fact.
+        later = mcp_server.make_stamp(**{**self.PHONE, "created_at_ms": 1797675699000})
+        self.assertNotEqual(later["stampId"], s["stampId"])
+        self.assertEqual(later["factId"], s["factId"])
+        now = mcp_server.make_stamp(**{k: v for k, v in self.PHONE.items() if k != "created_at_ms"})
+        self.assertEqual(now["factId"], s["factId"])
+
+    def test_make_stamp_invents_nothing(self):
+        stated = {k: v for k, v in self.PHONE.items() if k not in ("alt_m", "position_error_m", "error")}
+        s = mcp_server.make_stamp(**stated)
+        self.assertEqual(s["depth"], 60)
+        self.assertEqual(s["positionError"], "not stated")
+        for absent in ("alt", "altText", "pointError", "pointUnit"):
+            self.assertNotIn(absent, s)
+        # Letters stay letters: 007 is not 7, and a year is the whole year.
+        a = mcp_server.make_stamp(**{**stated, "lat": "13.4443", "lon": "144.7937", "value": "007", "time": "2026"})
+        b = mcp_server.make_stamp(**{**stated, "lat": "13.4443", "lon": "144.7937", "value": "7", "time": "2026"})
+        self.assertEqual((a["point"], a["latText"], a["temporal"]), ("007", "13.4443", "2026"))
+        self.assertNotEqual(a["factId"], b["factId"])
+        # The source and the kind of fact are stated by the caller, never filled in.
+        import inspect
+
+        required = {
+            name for name, p in inspect.signature(mcp_server.make_stamp).parameters.items()
+            if p.default is inspect.Parameter.empty
+        }
+        self.assertEqual(required, {"lat", "lon", "time", "assignment", "metric", "value", "source", "fact_kind"})
+        for change in (
+            {"time": "2026-12-19T10:20:17+10:00"},      # not UTC as written
+            {"time": "1797675617123"},                  # a count with no unit
+            {"time": "1797675617123", "time_unit": "min"},
+            {"fact_kind": "guess"},
+            {"position_error_m": 0},
+            {"position_error_m": -5},
+            {"lat": "13.4443"},                         # letters and numbers mixed
+            {"lat": 95.0},
+            {"value": 7},                               # the value is passed as written
+        ):
+            with self.assertRaises(ValueError, msg=str(change)):
+                mcp_server.make_stamp(**{**self.PHONE, **change})
+
+    def test_make_stamp_vector(self):
+        from gobbo.core import line4
+
+        v1 = mcp_server.make_stamp(**self.PHONE, include_vector=True)
+        v2 = mcp_server.make_stamp(**self.PHONE, include_vector=True)
+        self.assertEqual(v1["vectorLine"], line4.VECTOR_LINE_2)
+        self.assertEqual(len(v1["vector"]), 512)
+        self.assertEqual(v1["vector"], v2["vector"])
+
+    def test_score_forecast(self):
         r = mcp_server.score_forecast(
             13.48, 144.79, "2026-12-18T03:00:00Z", "2026-12-18T02:00:00Z", "callsign:GDL1",
             "ground_speed", 450, 452, unit="kt", forecast_error=5, observed_error=3,
@@ -192,12 +274,14 @@ class AssistantToolTests(unittest.TestCase):
         )
         self.assertEqual((r["error"], r["leadTimeS"], r["withinError"]), (2.0, 3600.0, True))
         self.assertIn("will be 450 kt ±5", r["estampSentence"])
+        self.assertEqual(r["stampLine"], "stampv:2")
 
     def test_convert_and_vector(self):
         import json
 
         out = mcp_server.convert_to_stamps("adsb", json.dumps(ADSB), "adsb.lol", limit=3)
         self.assertEqual((out["count"], out["returned"]), (7, 3))
+        self.assertEqual(out["stampLine"], "stampv:2")
         v = mcp_server.vector_between(13.48, 144.79, 13.49, 144.79)
         self.assertTrue(1000 < v["distanceM"] < 1200)
         with self.assertRaises(ValueError):

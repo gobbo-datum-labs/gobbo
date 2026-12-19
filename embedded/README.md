@@ -51,8 +51,11 @@ bit for bit, plus the records that must be refused. Four pack cases cannot
 be put to a C interface and are counted as skipped: one text holding U+0000
 (C text ends there), one tense `gobbo.h` has no argument for, and two
 negative numbers of the number-format list. E-STAMP scoring, the segment
-walk, the GHN frame and Gobbo Azimuth and Tilt are in the Rust interface
-but not in `gobbo.h`; they are covered by the first row.
+walk, the float GHN frame and the float Gobbo Azimuth and Tilt are in the
+Rust interface but not in `gobbo.h`; they are covered by the first row.
+Directions by whole numbers are in `gobbo.h`, tested through it on a desktop
+(`c/`, `make test`) and in the small-board build by the first row; they are
+not among the 247 checks run on the emulated boards.
 
 Known gaps: the Arduino example does not link for the RISC-V chips with the
 2021 compiler of Arduino ESP32 core 2.0.9 (the ESP-IDF 6.1.1 compiler links

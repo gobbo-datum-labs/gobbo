@@ -4,7 +4,104 @@ All notable changes to the `gobbo` Python package are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [4.1.0] - 2026-12-19
+
+### Added — the size line
+
+A new version line beside the existing ones (`spec/STAMP_LINE_4.md`). Every
+earlier line is unchanged and frozen, the exactitude line of 4.0.0 included.
+
+- **The Gobbo Voxel is sized from the stated error** (identity epoch 4): the
+  stated position, at the deepest depth whose edge is at least the width of
+  the error. The same error gives the same size everywhere on Earth. With no
+  error recorded the position is read as exact (depth 60) and the record
+  says "not stated".
+- **Every cell enters as letters** and is kept as written. `007` is not `7`.
+  Positions, heights and errors given as letters are read by whole numbers
+  with no float between. Text is hashed exactly as written; nothing is
+  normalised.
+- **Height is stated or not stated.** Not stated gives the point of the
+  ellipsoid at that latitude and longitude, and the record carries no height.
+- **Time is a nested UTC cell** at the resolution written: `2026` is the
+  whole year, `2026-12-19` the whole day.
+- **Comparing two Gobbo Voxels** gives the relation (same, one holds the
+  other, apart), the centre-to-centre distance and the edge of each, by whole
+  numbers.
+- **A table becomes records by one rule**: one record per value cell, and a
+  refused row is reported with its number and the reason.
+- New record ID `stampv:4`, fact ID `factv:2`, vector `stampvec:2`.
+  `conformance/stamp-line-4-vectors.json` holds the cases.
+
+### Added — the level table
+
+- **The level table is built into every SDK and both databases**
+  (`spec/LEVELS.md`): for each level from 0 to 60, the edge of the Gobbo
+  Voxel and the fewest written digits of a latitude or longitude that reach
+  it, in degrees, minutes and seconds, in degrees and decimal minutes and in
+  decimal degrees, with the decimals of a height. Python: `gobbo.level_row`
+  and `gobbo.level_table`. The table is printed in the README. Every build is
+  tested against `conformance/level-table-vectors.json`. It changes no
+  answer of any line; the level of a record still comes from its stated
+  error.
+
+### Added — directions by whole numbers
+
+- **The G-Line, the H-Plane and the N-Line by whole numbers, in every SDK
+  and both databases** (`spec/DIRECTIONS.md`). A length is whole picometres,
+  an angle whole picodegrees (10^12 to the degree) and a unit direction
+  three whole numbers in parts of 10^30, so every build gives the same
+  answer, digit for digit.
+- **Two frames, named in every call.** `"gobbo"`: Down is the G-Line to the
+  Earth's centre and North is the N-Line. `"drone"`: Down is straight down
+  through the WGS 84 ellipsoid and North is true north, the North, East,
+  Down a drone uses. There is no default frame.
+- **Exact conversions for drone work**: a displacement to North, East, Down
+  and back; Gobbo Azimuth and Gobbo Tilt and back; heading and pitch and
+  back; and a true heading and pitch at any place to Gobbo Azimuth and Gobbo
+  Tilt and back. An angle outside its range is refused, never wrapped.
+- Python: `gobbo.directions` (`point_of_voxel`, `point_of_position`,
+  `frame`, `to_ned`, `from_ned`, `azimuth_tilt`, `from_azimuth_tilt`,
+  `heading_pitch`, `from_heading_pitch`, `heading_to_gobbo`,
+  `gobbo_to_heading`, `ellipsoid_k`). The names in the other builds are in
+  the README.
+- Every build is tested against the 3,740 cases of
+  `conformance/direction-vectors.json`, and the builds are checked against
+  each other on random cases (2,000,000 before this release, no build
+  differing).
+- The float functions of the GHN frame are unchanged. Magnetic north is not
+  part of this.
+
+### Added — iPhone and Android guide
+
+- **`docs/PHONES.md`**: what an iPhone and an Android phone give for
+  latitude, longitude, position error, height, time and compass, and where
+  each value goes in a record. Height is the height above the WGS 84
+  ellipsoid (`ellipsoidalAltitude`, `getAltitude()`), never the sea level
+  height; a heading is a fact of its own; a value the phone did not state is
+  left "not stated". Swift and Kotlin examples, with one record every build
+  must reproduce (tested in Python, Swift and Kotlin).
+
+### Changed — the STAMP server for AI
+
+- **`make_stamp` writes the size line and invents nothing.** The source and
+  the kind of fact must be stated. The position error and the height are
+  given only when the data has them: with an error the Gobbo Voxel is the
+  size of that error, without one the position is read as exact and the
+  record says "not stated"; without a height the record is the point on the
+  ellipsoid. Latitude and longitude may be given as text, kept as written.
+  The value is kept as written (`007` is not `7`). Time is UTC as written
+  (`2026` is the whole year); a Unix count needs `time_unit`. The answer is
+  the record with its record ID, fact ID and written address, and with
+  `include_vector` its `stampvec:2` vector. The arguments `unit`, `depth`
+  and `precision_m` are gone (the unit goes in the metric name), and there
+  is no default source, height or depth. The answer has no sentence, because
+  the size line defines none.
+- **`locate` sizes the Gobbo Voxel from the stated error** (`precision_m`):
+  5 m is depth 26 everywhere. With neither an error nor a depth the position
+  is read as exact (depth 60); before, it was depth 30. A height left out is
+  the point on the ellipsoid.
+- `score_forecast` and `convert_to_stamps` still write the earlier line
+  (`stampv:2`) and now name it in their answer (`stampLine`).
 
 ## [4.0.0] - 2026-12-19
 

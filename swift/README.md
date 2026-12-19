@@ -14,7 +14,7 @@ In Xcode: File, Add Package Dependencies, paste the address. In a
 `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/gobbo-datum-labs/gobbo", from: "4.0.0")
+.package(url: "https://github.com/gobbo-datum-labs/gobbo", from: "4.1.0")
 ```
 
 ```swift
@@ -44,6 +44,20 @@ Paths and picometre values are `GobboInt`, a whole number of any size that
 ships with the package (no dependency). Also here: exact bounds, the GHN
 frame, Gobbo Azimuth and Tilt (`ecefOffsetToTwoTd`) and the Gobbo Voxels
 along a segment (`traverseVoxelsBetweenEcef`).
+
+On an iPhone: how to put Core Location's latitude, longitude, height and
+compass heading into a record is in [`docs/PHONES.md`](../docs/PHONES.md).
+The level table (`Levels.row(26)`, `Levels.table()`) gives the edge of the
+Gobbo Voxel at every level and the written digits that reach it
+([`spec/LEVELS.md`](../spec/LEVELS.md)).
+
+Directions by whole numbers: the frame of a place (`Directions.frame`), North, East,
+Down of a displacement (`Directions.toNed`, `Directions.fromNed`) and a true heading and pitch
+as Gobbo Azimuth and Gobbo Tilt (`Directions.headingToGobbo`, `Directions.gobboToHeading`), in the Gobbo frame
+(`"gobbo"`, the G-Line, H-Plane and N-Line) or the drone frame (`"drone"`,
+true north and straight down through the ellipsoid). Whole picometres and
+picodegrees, the same answer in every language
+([`spec/DIRECTIONS.md`](../spec/DIRECTIONS.md)).
 
 Test: `swift test` from the repository root. Licence: Apache-2.0. Please
 credit "Gobbo 9D Voxel Datum and Gobbo STAMP Technology"

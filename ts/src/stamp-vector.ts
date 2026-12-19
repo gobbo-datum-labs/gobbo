@@ -52,6 +52,8 @@ export interface StampVectorInput {
   pointError?: number | null;
   positionErrorM?: number | null;
   factKind?: string;
+  /** Only the size line (`stampvec:2`): the letters are hashed exactly as written. */
+  textAsWritten?: boolean;
 }
 
 export class StampVectorError extends Error {
@@ -130,11 +132,18 @@ function tokens(data: Buffer): Buffer[] {
   return out;
 }
 
-function hashText(vec: number[], field: string, start: number, length: number, text: string | null | undefined): void {
+function hashText(
+  vec: number[],
+  field: string,
+  start: number,
+  length: number,
+  text: string | null | undefined,
+  asWritten = false,
+): void {
   if (!text) return;
   let nfc: string;
   try {
-    nfc = normalizeCanonicalStringFieldV2(field, text);
+    nfc = asWritten ? text : normalizeCanonicalStringFieldV2(field, text);
   } catch (e) {
     throw new StampVectorError((e as Error).message);
   }
@@ -213,7 +222,7 @@ export function buildStampVector(input: StampVectorInput): number[] {
     source: input.source,
   };
   for (const block of STAMP_VECTOR_TEXT_BLOCKS) {
-    hashText(vec, block.field, block.start, block.length, texts[block.field]);
+    hashText(vec, block.field, block.start, block.length, texts[block.field], input.textAsWritten === true);
   }
   return vec;
 }

@@ -172,16 +172,16 @@ namespace GobboDatumLabs
         private static readonly BigInteger One = BigInteger.One;
         private static readonly BigInteger Two = new BigInteger(2);
 
-        private static readonly BigInteger Fx = BigInteger.Pow(10, 30);
+        internal static readonly BigInteger Fx = BigInteger.Pow(10, 30);
         internal static readonly BigInteger FxPerPm = BigInteger.Pow(10, 18);
-        private static readonly BigInteger PiFx = ParseDecimalToFx("3.141592653589793238462643383279502884197");
-        private static readonly BigInteger HalfPiFx = RoundDiv(PiFx, Two);
+        internal static readonly BigInteger PiFx = ParseDecimalToFx("3.141592653589793238462643383279502884197");
+        internal static readonly BigInteger HalfPiFx = RoundDiv(PiFx, Two);
         private static readonly BigInteger AFx = ParseDecimalToFx("6378137");
         private static readonly BigInteger BFx = ParseDecimalToFx("6356752.314245");
-        private static readonly BigInteger E2Fx = Fx - RoundDiv(BFx * BFx, RoundDiv(AFx * AFx, Fx));
+        internal static readonly BigInteger E2Fx = Fx - RoundDiv(BFx * BFx, RoundDiv(AFx * AFx, Fx));
         private static readonly BigInteger OneMinusE2Fx = Fx - E2Fx;
         internal static readonly BigInteger RootPm = BigInteger.Pow(10, 21);
-        private static readonly BigInteger OffsetPm = 5 * BigInteger.Pow(10, 20);
+        internal static readonly BigInteger OffsetPm = 5 * BigInteger.Pow(10, 20);
 
         /// <summary>Floor division, d &gt; 0.</summary>
         public static BigInteger FloorDiv(BigInteger n, BigInteger d)
@@ -199,7 +199,7 @@ namespace GobboDatumLabs
         private static BigInteger MulFx(BigInteger a, BigInteger b) => RoundDiv(a * b, Fx);
 
         /// <summary>Remainder that is never negative, d &gt; 0.</summary>
-        private static BigInteger Mod(BigInteger n, BigInteger d)
+        internal static BigInteger Mod(BigInteger n, BigInteger d)
         {
             BigInteger r = BigInteger.Remainder(n, d);
             return r.Sign < 0 ? r + d : r;
@@ -249,7 +249,7 @@ namespace GobboDatumLabs
         /// <summary>Double metres to integer picometres.</summary>
         public static BigInteger EcefFloatToPm(double v) => FxToPm(Float64ToFx(v));
 
-        private static BigInteger Isqrt(BigInteger n)
+        internal static BigInteger Isqrt(BigInteger n)
         {
             if (n < Two) return n;
             BigInteger x = One << ((Numbers.BitLength(n) + 1) / 2);
@@ -298,7 +298,7 @@ namespace GobboDatumLabs
             return (int)Mod(k, 4);
         }
 
-        private static BigInteger SinFx(BigInteger rad)
+        internal static BigInteger SinFx(BigInteger rad)
         {
             switch (ReduceAngle(rad, out BigInteger r))
             {
@@ -309,7 +309,7 @@ namespace GobboDatumLabs
             }
         }
 
-        private static BigInteger CosFx(BigInteger rad)
+        internal static BigInteger CosFx(BigInteger rad)
         {
             switch (ReduceAngle(rad, out BigInteger r))
             {

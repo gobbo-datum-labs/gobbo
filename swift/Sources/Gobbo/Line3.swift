@@ -77,7 +77,7 @@ public enum Line3 {
         return Gobbo.ceilDiv(try Gobbo.float64ToFx(errorM), Fx.perPm)
     }
 
-    private static func gridPm(_ lat: Double, _ lon: Double, _ alt: Double) throws -> [GobboInt] {
+    static func gridPm(_ lat: Double, _ lon: Double, _ alt: Double) throws -> [GobboInt] {
         guard lat.isFinite, lon.isFinite, alt.isFinite else {
             throw refuse("latitude, longitude and height must be finite numbers")
         }
@@ -115,7 +115,7 @@ public enum Line3 {
         return Voxel(pathInt: Gobbo.pathIntFromGobboPm(g, depth), depth: depth)
     }
 
-    private static func checkAddress(_ pathInt: GobboInt, _ depth: Int64) throws {
+    static func checkAddress(_ pathInt: GobboInt, _ depth: Int64) throws {
         guard depth >= 0, depth <= Int64(maxDepth) else { throw refuse("depth must be a whole number from 0 to 60") }
         guard !pathInt.isNegative, pathInt.bitWidth <= 3 * Int(depth) else {
             throw refuse("pathInt must be a whole number from 0 to 8^depth - 1")
@@ -129,7 +129,7 @@ public enum Line3 {
         return depthA <= depthB && (pathB >> (3 * Int(depthB - depthA))) == pathA
     }
 
-    private static func checkTime(_ name: String, _ ms: Int64) throws -> String {
+    static func checkTime(_ name: String, _ ms: Int64) throws -> String {
         guard ms >= 0, ms <= maxTimeMs else {
             throw refuse("\(name) must be whole milliseconds from 0 to 253402300799999")
         }
@@ -163,7 +163,7 @@ public enum Line3 {
         }
     }
 
-    private static func number(_ name: String, _ value: Double?) throws -> String {
+    static func number(_ name: String, _ value: Double?) throws -> String {
         guard let value = value else { return "" }
         guard value.isFinite else { throw refuse("\(name) must be finite") }
         return try Gobbo.jsNumberString(value)

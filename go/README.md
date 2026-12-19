@@ -6,10 +6,10 @@ The same `stamp_id`, the same STAMP sentence, the same STAMP vector and the same
 every other Gobbo SDK, held to the shared [conformance pack](../conformance).
 
 ```sh
-go get github.com/gobbo-datum-labs/gobbo/go@v1.2.0
+go get github.com/gobbo-datum-labs/gobbo/go@v1.3.0
 ```
 
-The Go module is numbered on its own (1.x); `v1.2.0` is SDK release 4.0.0.
+The Go module is numbered on its own (1.x); `v1.3.0` is SDK release 4.1.0.
 
 ```go
 import gobbo "github.com/gobbo-datum-labs/gobbo/go"
@@ -39,6 +39,14 @@ centre := gobbo.VoxelCenterEcefPm(voxel.PathInt, voxel.Depth)                   
 Also here: exact bounds, the GHN frame, Gobbo Azimuth and Tilt
 (`EcefOffsetToTwoTd`) and the Gobbo Voxels along a segment
 (`TraverseVoxelsBetweenEcef`).
+
+Directions by whole numbers: the frame of a place (`DirectionFrameAt`), North, East,
+Down of a displacement (`ToNed`, `FromNed`) and a true heading and pitch
+as Gobbo Azimuth and Gobbo Tilt (`HeadingToGobbo`, `GobboToHeading`), in the Gobbo frame
+(`"gobbo"`, the G-Line, H-Plane and N-Line) or the drone frame (`"drone"`,
+true north and straight down through the ellipsoid). Whole picometres and
+picodegrees, the same answer in every language
+([`spec/DIRECTIONS.md`](../spec/DIRECTIONS.md)).
 
 Test: `go test ./...`. Licence: Apache-2.0. Please credit "Gobbo 9D Voxel
 Datum and Gobbo STAMP Technology" ([ATTRIBUTION](../ATTRIBUTION.md)).

@@ -139,10 +139,13 @@ def _tokens(data: bytes) -> List[bytes]:
     return out
 
 
-def _hash_text(vec: List[float], field: str, start: int, length: int, text: Optional[str]) -> None:
+def _hash_text(vec: List[float], field: str, start: int, length: int, text: Optional[str],
+               as_written: bool = False) -> None:
     if not text:
         return
-    data = normalize_string_field_v2(field, text).encode("utf-8")
+    # ``as_written`` is the size line (spec/STAMP_LINE_4.md): the letters are
+    # hashed exactly as written. Every earlier line normalises them first.
+    data = (text if as_written else normalize_string_field_v2(field, text)).encode("utf-8")
     prefix = f"{STAMP_VECTOR_VERSION}|{field}|".encode("ascii")
     features = [b"=" + data] + [b"~" + t for t in _tokens(data)]
     for feature in features:
@@ -179,8 +182,12 @@ def build_stamp_vector(
     point_unit: Optional[str] = None,
     point_error: Optional[float] = None,
     position_error_m: Optional[float] = None,
+    text_as_written: bool = False,
 ) -> List[float]:
-    """The STAMP vector (``stampvec:1``) from the fields of a STAMP record."""
+    """The STAMP vector (``stampvec:1``) from the fields of a STAMP record.
+
+    ``text_as_written`` is used only by the size line (``stampvec:2``).
+    """
     try:
         path = int(path_int)
     except (TypeError, ValueError):
@@ -229,7 +236,7 @@ def build_stamp_vector(
     }
     try:
         for field, start, length in STAMP_VECTOR_TEXT_BLOCKS:
-            _hash_text(vec, field, start, length, texts[field])
+            _hash_text(vec, field, start, length, texts[field], text_as_written)
     except ValueError as exc:
         raise StampVectorError(str(exc)) from None
     return vec

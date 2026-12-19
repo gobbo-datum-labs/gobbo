@@ -156,10 +156,12 @@ namespace GobboDatumLabs
             return buffer;
         }
 
-        private static void HashText(double[] vec, StampVectorTextBlock block, string? text)
+        private static void HashText(double[] vec, StampVectorTextBlock block, string? text, bool asWritten)
         {
             if (string.IsNullOrEmpty(text)) return;
-            byte[] data = Gobbo.Utf8Bytes(Gobbo.NormalizeField(block.Field, text!));
+            // asWritten is the size line (spec/STAMP_LINE_4.md): the letters are
+            // hashed exactly as written. Every earlier line normalises them first.
+            byte[] data = Gobbo.Utf8Bytes(asWritten ? text! : Gobbo.NormalizeField(block.Field, text!));
             byte[] prefix = Encoding.ASCII.GetBytes(Version + "|" + block.Field + "|");
             var features = new List<byte[]> { Feature(prefix, (byte)'=', data) };
             foreach (byte[] token in Tokens(data)) features.Add(Feature(prefix, (byte)'~', token));
@@ -173,7 +175,10 @@ namespace GobboDatumLabs
         }
 
         /// <summary>The STAMP vector (stampvec:1) from the members of a STAMP record.</summary>
-        public static double[] Build(StampVectorInput i)
+        public static double[] Build(StampVectorInput i) => Build(i, false);
+
+        /// <summary>asWritten is used only by the size line (stampvec:2).</summary>
+        internal static double[] Build(StampVectorInput i, bool asWritten)
         {
             if (i == null) throw new ArgumentNullException(nameof(i));
             if (i.Depth < 0 || i.Depth > 60)
@@ -227,7 +232,7 @@ namespace GobboDatumLabs
 
             string pointText = string.IsNullOrEmpty(i.PointValue) ? i.Point : i.PointValue!;
             string?[] texts = { i.Assignment, i.Metric, pointText, i.PointUnit, i.Source };
-            for (int k = 0; k < TextBlocks.Count; k++) HashText(vec, TextBlocks[k], texts[k]);
+            for (int k = 0; k < TextBlocks.Count; k++) HashText(vec, TextBlocks[k], texts[k], asWritten);
             return vec;
         }
 

@@ -59,7 +59,7 @@ object Line3 {
         return GobboDatum.ceilDiv(GobboDatum.float64ToFx(errorM), GobboDatum.FX_PER_PM)
     }
 
-    private fun gridPm(lat: Double, lon: Double, alt: Double): List<BigInteger> {
+    internal fun gridPm(lat: Double, lon: Double, alt: Double): List<BigInteger> {
         if (listOf(lat, lon, alt).any { it.isNaN() || it.isInfinite() }) refuse("latitude, longitude and height must be finite numbers")
         if (lat < -90.0 || lat > 90.0) refuse("latitude must be from -90 to 90")
         if (lon < -180.0 || lon > 180.0) refuse("longitude must be from -180 to 180")
@@ -94,7 +94,7 @@ object Line3 {
         return Voxel(GobboDatum.pathIntFromGobboPm(g, depth), depth)
     }
 
-    private fun checkAddress(pathInt: BigInteger, depth: Long) {
+    internal fun checkAddress(pathInt: BigInteger, depth: Long) {
         if (depth < 0 || depth > MAX_DEPTH) refuse("depth must be a whole number from 0 to 60")
         if (pathInt.signum() < 0 || pathInt.bitLength() > 3 * depth) refuse("pathInt must be a whole number from 0 to 8^depth - 1")
     }
@@ -107,7 +107,7 @@ object Line3 {
         return depthA <= depthB && pathB.shiftRight((3 * (depthB - depthA)).toInt()) == pathA
     }
 
-    private fun checkTime(name: String, ms: Long): String {
+    internal fun checkTime(name: String, ms: Long): String {
         if (ms < 0 || ms > MAX_TIME_MS) refuse("$name must be whole milliseconds from 0 to $MAX_TIME_MS")
         return ms.toString()
     }
@@ -139,7 +139,7 @@ object Line3 {
         }
     }
 
-    private fun number(name: String, value: Double?): String {
+    internal fun number(name: String, value: Double?): String {
         if (value == null) return ""
         if (value.isNaN() || value.isInfinite()) refuse("$name must be finite")
         return Gobbo.jsNumberString(value)

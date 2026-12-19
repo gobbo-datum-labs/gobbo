@@ -83,11 +83,11 @@ struct Consts {
 
 // The constants at the 10^30 scale, as integers. `consts_from_strings` (a
 // test) derives each one from the decimal strings above and checks it.
-const FX: i128 = 1_000_000_000_000_000_000_000_000_000_000;
-const PI_FX: i128 = 3_141_592_653_589_793_238_462_643_383_280;
-const HALF_PI_FX: i128 = 1_570_796_326_794_896_619_231_321_691_640;
+pub(crate) const FX: i128 = 1_000_000_000_000_000_000_000_000_000_000;
+pub(crate) const PI_FX: i128 = 3_141_592_653_589_793_238_462_643_383_280;
+pub(crate) const HALF_PI_FX: i128 = 1_570_796_326_794_896_619_231_321_691_640;
 const A_FX: i128 = 6_378_137_000_000_000_000_000_000_000_000_000_000;
-const E2_FX: i128 = 6_694_379_990_197_413_546_781_985_667;
+pub(crate) const E2_FX: i128 = 6_694_379_990_197_413_546_781_985_667;
 
 fn build_consts() -> Consts {
     Consts {
@@ -170,7 +170,7 @@ pub fn ecef_float_to_pm(v: f64) -> Result<BigInt, GobboError> {
     Ok(fx_to_pm(&float64_to_fx(v)?))
 }
 
-fn isqrt(n: &BigInt) -> BigInt {
+pub(crate) fn isqrt(n: &BigInt) -> BigInt {
     if *n < big(2) {
         return n.clone();
     }
@@ -225,7 +225,7 @@ fn reduce_angle(rad: &BigInt) -> (BigInt, u8) {
     (r, u8::try_from(&q).expect("quadrant"))
 }
 
-fn sin_fx(rad: &BigInt) -> BigInt {
+pub(crate) fn sin_fx(rad: &BigInt) -> BigInt {
     let (r, q) = reduce_angle(rad);
     match q {
         0 => sin_taylor(&r),
@@ -235,7 +235,7 @@ fn sin_fx(rad: &BigInt) -> BigInt {
     }
 }
 
-fn cos_fx(rad: &BigInt) -> BigInt {
+pub(crate) fn cos_fx(rad: &BigInt) -> BigInt {
     let (r, q) = reduce_angle(rad);
     match q {
         0 => cos_taylor(&r),

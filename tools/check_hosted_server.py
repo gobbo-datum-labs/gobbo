@@ -6,6 +6,7 @@
     python tools/check_hosted_server.py [address]
 
 ``address`` defaults to the server Gobbo Datum Labs hosts. Lists the tools,
+makes one record of the size line (it must be the record every build gives),
 finds a Gobbo Voxel, reads public STAMPs and E-STAMPs around two places, reads
 one STAMP with its vector twice (the two must be equal) and ranks the STAMPs
 most like a temperature.
@@ -24,6 +25,15 @@ TOOLS = ["locate", "voxel_info", "make_stamp", "score_forecast", "vector_between
          "convert_to_stamps", "get_stamps"]
 #: Served from release 3.3.0 on. A server on an older release is checked without it.
 NEWER_TOOL = "find_similar_stamps"
+#: One record of the size line (the sample of docs/PHONES.md) and the record ID every build gives it.
+#: Served from release 4.1.0 on. A server on an older release writes the earlier line and is told apart.
+SIZE_LINE_RECORD = {
+    "lat": 13.4443, "lon": 144.7937, "alt_m": 85, "position_error_m": 5,
+    "time": "2026-12-19T10:20:17.123Z", "assignment": "phone:demo-1", "metric": "true_heading_deg",
+    "value": "271.5", "error": 3, "source": "phone-guide", "fact_kind": "raw_measurement",
+    "created_at_ms": 1797675617623,
+}
+SIZE_LINE_RECORD_ID = "44a1cebbc18b0f8a416fdfdd04b65ae9b05286a3473700cd91b666b537c7b0ad"
 PLACES = {
     "Hagåtña, Guam": {"lat": 13.4776, "lon": 144.7298, "alt_m": 25},
     "Newark, New Jersey": {"lat": 40.6895, "lon": -74.1745, "alt_m": 5},
@@ -46,6 +56,16 @@ async def check(address: str) -> int:
                 return 1
             if not newer:
                 print(f"note: this server is on a release without {NEWER_TOOL}; STAMP vectors and find-similar are not checked")
+
+            made = await session.call_tool("make_stamp", SIZE_LINE_RECORD)
+            record = {} if made.is_error else json.loads(made.content[0].text)
+            if record.get("stampLine") != "stampv:4":
+                print("note: this server is on a release before 4.1.0; make_stamp does not write the size line yet")
+            elif record.get("stampId") != SIZE_LINE_RECORD_ID or record.get("depth") != 26:
+                print("FAILED: make_stamp: the size line record is not the one every build gives:", record)
+                return 1
+            else:
+                print("make_stamp: size line (stampv:4), depth 26, record ID", record["stampId"][:12], "as every build gives")
 
             for name, place in PLACES.items():
                 located = await session.call_tool("locate", {"lat": place["lat"], "lon": place["lon"], "depth": 18})

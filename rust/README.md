@@ -53,6 +53,14 @@ Also here: exact bounds, the GHN frame, Gobbo Azimuth and Tilt
 (`ecef_offset_to_two_td`) and the Gobbo Voxels along a segment
 (`traverse_voxels_between_ecef`).
 
+Directions by whole numbers: the frame of a place (`direction_frame`), North, East,
+Down of a displacement (`to_ned`, `from_ned`) and a true heading and pitch
+as Gobbo Azimuth and Gobbo Tilt (`heading_to_gobbo`, `gobbo_to_heading`), in the Gobbo frame
+(`"gobbo"`, the G-Line, H-Plane and N-Line) or the drone frame (`"drone"`,
+true north and straight down through the ellipsoid). Whole picometres and
+picodegrees, the same answer in every language
+([`spec/DIRECTIONS.md`](../spec/DIRECTIONS.md)).
+
 The centre of a Gobbo Voxel as a place again: `voxel_center_lla`.
 
 **Small boards.** With `default-features = false` the crate is `no_std` and

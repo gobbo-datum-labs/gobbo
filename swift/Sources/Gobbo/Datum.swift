@@ -193,7 +193,7 @@ extension Gobbo {
     /// `Double` metres to integer picometres.
     public static func ecefFloatToPm(_ v: Double) throws -> GobboInt { fxToPm(try float64ToFx(v)) }
 
-    private static func isqrt(_ n: GobboInt) -> GobboInt {
+    static func isqrt(_ n: GobboInt) -> GobboInt {
         if n < big(2) { return n }
         var x = big(1) << ((n.bitWidth + 1) / 2)
         while true {
@@ -236,7 +236,7 @@ extension Gobbo {
         return (r, q)
     }
 
-    private static func sinFx(_ rad: GobboInt) -> GobboInt {
+    static func sinFx(_ rad: GobboInt) -> GobboInt {
         let (r, q) = reduceAngle(rad)
         switch q {
         case 0: return sinTaylor(r)
@@ -246,7 +246,7 @@ extension Gobbo {
         }
     }
 
-    private static func cosFx(_ rad: GobboInt) -> GobboInt {
+    static func cosFx(_ rad: GobboInt) -> GobboInt {
         let (r, q) = reduceAngle(rad)
         switch q {
         case 0: return cosTaylor(r)

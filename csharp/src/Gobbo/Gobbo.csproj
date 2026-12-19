@@ -22,7 +22,7 @@
 
   <PropertyGroup>
     <PackageId>Gobbo</PackageId>
-    <Version>4.0.0</Version>
+    <Version>4.1.0</Version>
     <Title>Gobbo</Title>
     <Authors>Gobbo Datum Labs</Authors>
     <Company>Gobbo Datum Labs</Company>

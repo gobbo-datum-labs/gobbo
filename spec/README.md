@@ -1,6 +1,6 @@
 # The Gobbo STAMP Standard
 
-**Version 2.0** (19 December 2026). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+**Version 2.1** (19 December 2026). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 The Gobbo 9D Voxel Datum gives every volume of space, from the size of the
 Earth–Moon system down to under a nanometre, one permanent address. A STAMP is
@@ -15,6 +15,9 @@ language without reading our code.
 | [STAMP_VECTOR.md](STAMP_VECTOR.md) | The STAMP vector (`stampvec:1`): the one fixed vector of 512 numbers that the same STAMP data gives everywhere |
 | [GOBBO_DATUM_V2_EXACT_TRANSFORM.md](GOBBO_DATUM_V2_EXACT_TRANSFORM.md) | The exact integer transform from latitude, longitude and altitude (or ECEF) to a Gobbo Voxel, and back to its centre |
 | [STAMP_LINE_3.md](STAMP_LINE_3.md) | The exactitude line: depth by containment at factor 1.0 (identity epoch 3), error "not stated", the record ID `stampv:3`, the fact ID `factv:1` the written address `gv1` and the vector of such a record |
+| [STAMP_LINE_4.md](STAMP_LINE_4.md) | The size line: the Gobbo Voxel is the stated position at the size the stated error calls for (identity epoch 4), every cell enters as letters and is kept as written, height stated or not stated, time as nested UTC cells, the record ID `stampv:4`, the fact ID `factv:2`, the vector `stampvec:2`, comparing two Gobbo Voxels, and turning a table into records |
+| [LEVELS.md](LEVELS.md) | The level table: the edge of the Gobbo Voxel at every level from 0 to 60, and the fewest written digits of a latitude, a longitude and a height that reach it |
+| [DIRECTIONS.md](DIRECTIONS.md) | Directions by whole numbers: the G-Line, the H-Plane and the N-Line of a place (the Gobbo frame), the North, East and Down a drone uses there (the drone frame, true north), Gobbo Azimuth and Gobbo Tilt, heading and pitch, and the turns between them |
 
 ## Conformance
 

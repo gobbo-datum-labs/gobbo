@@ -4,10 +4,16 @@
 """Gobbo STAMP server for AI assistants (Model Context Protocol).
 
 Lets any assistant that speaks MCP use the Gobbo 9D Voxel Datum and STAMP:
-find the Gobbo Voxel for a place, write a STAMP and its sentence, score a
+find the Gobbo Voxel for a place, write a STAMP as an exact record, score a
 forecast against what happened, measure between two places, turn GeoJSON,
 CSV or ADS-B into STAMPs, read public STAMPs recorded around a place, and
 find the public STAMPs most like a fact from any dataset.
+
+``make_stamp`` and ``locate`` follow the size line (``stampv:4``,
+``spec/STAMP_LINE_4.md``): the Gobbo Voxel is the stated point at the size
+the stated error calls for, and nothing is filled in that the data does not
+state. ``score_forecast`` and ``convert_to_stamps`` write the earlier line
+(``stampv:2``) and say so in their answer.
 
 Every tool is read-only: nothing is stored or sent, except ``get_stamps``
 and ``find_similar_stamps``, which read from the API named by
@@ -55,6 +61,7 @@ from gobbo.core.gobbo import (
     gobbo_to_lla,
     path_int_to_path_oct,
 )
+from gobbo.core import line4
 from gobbo.core.gobbo_exact import (
     axis_index_pm,
     ecef_pm_to_gobbo_pm,
@@ -77,6 +84,9 @@ from gobbo.core.voxel_traverse import path_int_from_grid_cell
 
 DEFAULT_DEPTH = 30
 MAX_ITEMS = 200
+
+#: The line ``score_forecast`` and ``convert_to_stamps`` write; ``make_stamp`` writes ``stampv:4``.
+EARLIER_LINE = "stampv:2"
 
 #: ``get_stamps`` looks in Gobbo Voxels of these depths (18 is about 3.8 km, 26 about 15 m).
 SEARCH_DEPTH_DEFAULT = 18
@@ -106,10 +116,12 @@ INSTRUCTIONS = (
     "STAMP is one fact at a Gobbo Voxel at one time: Space, Time, Assignment "
     "(the subject), Metric, Point (the value). Every STAMP reads as one "
     "sentence. An E-STAMP is a forecast: the same sentence in the future "
-    "tense, scored when the real STAMP arrives. Times are ISO-8601 or Unix "
-    "epoch; altitudes are metres above the WGS84 ellipsoid. Say 'Gobbo "
-    "Voxel', and credit 'Gobbo 9D Voxel Datum and Gobbo STAMP Technology' "
-    "when you present results."
+    "tense, scored when the real STAMP arrives. Times are UTC; heights are "
+    "metres above the WGS84 ellipsoid. make_stamp writes the newest line "
+    "and invents nothing: state the source and the kind of fact, give the "
+    "position error and the height only when the data has them, and pass "
+    "values as written. Say 'Gobbo Voxel', and credit 'Gobbo 9D Voxel Datum "
+    "and Gobbo STAMP Technology' when you present results."
 )
 
 
@@ -133,22 +145,26 @@ def _record(stamp: GobboStampRecord) -> Dict[str, Any]:
 def locate(
     lat: float,
     lon: float,
-    alt_m: float = 0.0,
+    alt_m: Optional[float] = None,
     depth: Optional[int] = None,
     precision_m: Optional[float] = None,
 ) -> Dict[str, Any]:
-    """Find the Gobbo Voxel that contains a place.
+    """Find the Gobbo Voxel of a place.
 
-    Give ``depth`` (0 to 60; 30 is about 93 cm) or ``precision_m``, the
-    uncertainty of the position in metres, to get the smallest Gobbo Voxel
-    that fully contains that uncertainty. Returns the address (pathOct and
-    pathInt), the depth, the edge length in metres and the voxel centre.
+    Give ``precision_m``, the stated error of the position in metres, to get
+    the Gobbo Voxel the size of that error (5 m gives depth 26, about 15 m,
+    everywhere on Earth). Or give ``depth`` (0 to 60) to name the level
+    yourself. With neither, the position is read as exact: depth 60. Leave
+    ``alt_m`` out when the height is not stated; the place is then the point
+    on the WGS84 ellipsoid. Returns the address (pathOct and pathInt), the
+    depth, the edge length in metres and the voxel centre.
     """
     if depth is not None and precision_m is not None:
         raise ValueError("give depth OR precision_m, not both")
-    if precision_m is not None:
-        depth = gobbo_depth_for_precision_lla(lat, lon, alt_m, precision_m)
-    path_int, used = gobbo_from_lla(lat, lon, alt_m, depth=DEFAULT_DEPTH if depth is None else depth)
+    if depth is not None:
+        path_int, used = gobbo_from_lla(lat, lon, 0.0 if alt_m is None else alt_m, depth=depth)
+    else:
+        path_int, used = line4.voxel_for_error(lat, lon, alt_m, precision_m)
     return _voxel(int(path_int), used)
 
 
@@ -165,40 +181,107 @@ def voxel_info(path_int: str, depth: int) -> Dict[str, Any]:
     return out
 
 
+_TIME_HELP = (
+    "time must be UTC as written: 2026 (the whole year), 2026-12-19 (the whole day), "
+    "2026-12-19T10:20:17.123Z; or a whole Unix count with time_unit s, ms, us, ns or fs"
+)
+
+
+def _stated(name: str, value: Any) -> tuple:
+    """A stated number as ``(number, letters)``: one of the two, or neither when it was not stated."""
+    if value is None:
+        return None, None
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be a number or text")
+    if isinstance(value, str):
+        return None, value
+    if isinstance(value, (int, float)):
+        return float(value), None
+    raise ValueError(f"{name} must be a number or text")
+
+
 def make_stamp(
-    lat: float,
-    lon: float,
+    lat: Union[float, str],
+    lon: Union[float, str],
     time: str,
     assignment: str,
     metric: str,
     value: str,
-    alt_m: float = 0.0,
-    unit: Optional[str] = None,
+    source: str,
+    fact_kind: str,
+    alt_m: Optional[Union[float, str]] = None,
+    position_error_m: Optional[Union[float, str]] = None,
     error: Optional[float] = None,
-    source: str = "assistant",
-    depth: Optional[int] = None,
-    precision_m: Optional[float] = None,
+    time_unit: Optional[str] = None,
+    created_at_ms: Optional[int] = None,
     include_vector: bool = False,
 ) -> Dict[str, Any]:
-    """Write one STAMP: a fact at a place and time, with its sentence and stamp_id.
+    """Write one STAMP: a fact at a place and time, as an exact record.
 
-    ``assignment`` is the subject (for example ``callsign:GDL1``), ``metric``
-    what was measured, ``value`` the number or text, ``unit`` its unit,
-    ``error`` its one-sigma uncertainty in the same unit, ``source`` who
-    produced it. The STAMP is returned, not stored. ``include_vector`` adds
-    the STAMP vector: 512 numbers that are the same for the same STAMP data
-    on every system, for storing and comparing STAMPs.
+    Nothing is invented. State only what the data states.
+
+    ``lat`` and ``lon`` are degrees, both as numbers or both as text exactly
+    as written (text keeps every digit). ``time`` is UTC as written: ``2026``
+    is the whole year, ``2026-12-19`` the whole day,
+    ``2026-12-19T10:20:17.123Z`` that millisecond; a Unix count needs
+    ``time_unit`` (``s``, ``ms``, ``us``, ``ns`` or ``fs``). ``assignment``
+    is the subject (for example ``callsign:GDL1``), ``metric`` what was
+    measured with its unit in the name (``ground_speed_kt``), ``value`` the
+    value as written (``007`` is not ``7``), ``source`` who produced it.
+    ``fact_kind`` is ``raw_measurement``, ``derived_measurement``,
+    ``estimate``, ``label`` or ``correction``.
+
+    Give ``position_error_m`` only when the data states the error of the
+    position: the Gobbo Voxel is then the size of that error (5 m gives
+    depth 26, about 15 m). Without it the position is read as exact (depth
+    60) and the record says "not stated". Give ``alt_m`` (metres above the
+    WGS84 ellipsoid) only when the height is stated; without it the record
+    is the point on the ellipsoid and carries no height. ``error`` is the
+    stated error of the value, in the value's unit.
+
+    Returns the record with its record ID (``stampId``), its fact ID
+    (``factId``, the same for every producer of the same fact) and the
+    written address of its Gobbo Voxel. ``created_at_ms`` is when the record
+    was made (default: now), so the record ID differs between two calls and
+    the fact ID does not. The STAMP is returned, not stored.
+    ``include_vector`` adds the STAMP vector: 512 numbers that are the same
+    for the same record on every system.
     """
-    time_ms = time_to_ms(time)
-    stamp = create_stamp(
-        lat=lat, lon=lon, alt=alt_m, temporal=time_ms, assignment=assignment,
-        metric=metric, point=_number_or_text(value), depth=depth, precision_m=precision_m,
-        point_unit=unit, point_error=error, source=source, created_at=time_ms,
+    lat_n, lat_t = _stated("lat", lat)
+    lon_n, lon_t = _stated("lon", lon)
+    if (lat_n is None) != (lon_n is None):
+        raise ValueError("give lat and lon both as numbers or both as text")
+    alt_n, alt_t = _stated("alt_m", alt_m)
+    if lat_t is not None and alt_n is not None:
+        alt_n, alt_t = None, js_number_string(alt_n)
+    elif lat_n is not None and alt_t is not None:
+        alt_n, alt_t = line4.decimal_float64(alt_t), None
+    err_n, err_t = _stated("position_error_m", position_error_m)
+    if not isinstance(value, str):
+        raise ValueError("value must be text, exactly as written")
+    try:
+        if time_unit is not None:
+            if not isinstance(time, str) or not time.lstrip("-").isascii() or not time.lstrip("-").isdigit():
+                raise ValueError("with time_unit, time must be a whole Unix count")
+            cell = line4.time_cell_from_unix(int(time), time_unit).text
+        else:
+            cell = line4.time_cell(time).text
+    except line4.Line4Error as exc:
+        raise ValueError(f"{exc}. {_TIME_HELP}") from exc
+    record = line4.make_record(
+        time=cell, assignment=assignment, metric=metric, point=value, source=source,
+        created_at_ms=_now_ms() if created_at_ms is None else created_at_ms, fact_kind=fact_kind,
+        lat=lat_n, lon=lon_n, alt=alt_n, lat_text=lat_t, lon_text=lon_t, alt_text=alt_t,
+        position_error=err_n, position_error_text=err_t, point_error=error,
     )
-    record = _record(stamp)
+    out = record.to_dict()
+    out["pathOct"] = path_int_to_path_oct(record.stamp.path_int, record.stamp.depth)
+    out["edgeM"] = voxel_edge_m(record.stamp.depth)
+    out["datumId"] = "gobbo:v1"
     if include_vector:
-        record["vector"] = stamp.vector
-    return record
+        out["vectorLine"] = line4.VECTOR_LINE_2
+        out["vector"] = line4.vector(record.stamp)
+    return out
 
 
 def _number_or_text(value: Any) -> Any:
@@ -231,7 +314,8 @@ def score_forecast(
     Both are for the same place, ``valid_time``, subject and metric. Returns
     the E-STAMP sentence (future tense), the STAMP sentence, the error
     (observed minus forecast), the lead time, and whether the forecast's
-    stated ± held.
+    stated ± held. The two are written in the earlier line (``stampv:2``);
+    the answer names it in ``stampLine``.
     """
     valid_ms = time_to_ms(valid_time)
     issued_ms = time_to_ms(issued_time)
@@ -246,6 +330,7 @@ def score_forecast(
     )
     score = score_estamp(estamp, observed)
     return {
+        "stampLine": EARLIER_LINE,
         "estampSentence": estamp.sentence,
         "stampSentence": observed.sentence,
         "estampId": score.estamp_id,
@@ -313,7 +398,9 @@ def convert_to_stamps(
     names the time column (default ``time``). A METAR does not say where its
     station is, so give ``lat``, ``lon`` and ``alt_m``; ``time`` is a date
     near the report (default now). Returns up to ``limit`` STAMPs with their
-    sentences.
+    sentences. These converters write the earlier line (``stampv:2``); the
+    answer names it in ``stampLine``. For a record of the newest line, pass
+    one fact to ``make_stamp``.
     """
     kind = format.strip().lower()
     if kind == "geojson":
@@ -341,7 +428,12 @@ def convert_to_stamps(
     else:
         raise ValueError("format must be 'geojson', 'csv', 'adsb', 'gpx', 'kml' or 'metar'")
     shown = stamps[: max(1, min(int(limit), MAX_ITEMS))]
-    return {"count": len(stamps), "returned": len(shown), "stamps": [_record(s) for s in shown]}
+    return {
+        "stampLine": EARLIER_LINE,
+        "count": len(stamps),
+        "returned": len(shown),
+        "stamps": [_record(s) for s in shown],
+    }
 
 
 class StampReadError(RuntimeError):

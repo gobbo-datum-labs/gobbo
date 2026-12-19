@@ -81,16 +81,16 @@ object GobboDatum {
     private val TWO = BigInteger.TWO
     private fun bi(v: Long) = BigInteger.valueOf(v)
 
-    private val FX = BigInteger.TEN.pow(30)
+    internal val FX = BigInteger.TEN.pow(30)
     internal val FX_PER_PM = BigInteger.TEN.pow(18)
-    private val PI_FX = parseDecimalToFx("3.141592653589793238462643383279502884197")
-    private val HALF_PI_FX = roundDiv(PI_FX, TWO)
+    internal val PI_FX = parseDecimalToFx("3.141592653589793238462643383279502884197")
+    internal val HALF_PI_FX = roundDiv(PI_FX, TWO)
     private val A_FX = parseDecimalToFx("6378137")
     private val B_FX = parseDecimalToFx("6356752.314245")
-    private val E2_FX = FX - roundDiv(B_FX * B_FX, roundDiv(A_FX * A_FX, FX))
+    internal val E2_FX = FX - roundDiv(B_FX * B_FX, roundDiv(A_FX * A_FX, FX))
     private val ONE_MINUS_E2_FX = FX - E2_FX
     internal val ROOT_PM = BigInteger.TEN.pow(21)
-    private val OFFSET_PM = bi(5) * BigInteger.TEN.pow(20)
+    internal val OFFSET_PM = bi(5) * BigInteger.TEN.pow(20)
 
     /** Floor division, d > 0. */
     fun floorDiv(n: BigInteger, d: BigInteger): BigInteger {
@@ -137,7 +137,7 @@ object GobboDatum {
     /** Double metres to integer picometres. */
     fun ecefFloatToPm(v: Double): BigInteger = fxToPm(float64ToFx(v))
 
-    private fun isqrt(n: BigInteger): BigInteger {
+    internal fun isqrt(n: BigInteger): BigInteger {
         if (n < TWO) return n
         var x = ONE.shiftLeft((n.bitLength() + 1) / 2)
         while (true) {
@@ -178,12 +178,12 @@ object GobboDatum {
         return Pair(rad - k * HALF_PI_FX, k.mod(bi(4)).toInt())
     }
 
-    private fun sinFx(rad: BigInteger): BigInteger {
+    internal fun sinFx(rad: BigInteger): BigInteger {
         val (r, q) = reduceAngle(rad)
         return when (q) { 0 -> sinTaylor(r); 1 -> cosTaylor(r); 2 -> sinTaylor(r).negate(); else -> cosTaylor(r).negate() }
     }
 
-    private fun cosFx(rad: BigInteger): BigInteger {
+    internal fun cosFx(rad: BigInteger): BigInteger {
         val (r, q) = reduceAngle(rad)
         return when (q) { 0 -> cosTaylor(r); 1 -> sinTaylor(r).negate(); 2 -> cosTaylor(r).negate(); else -> sinTaylor(r) }
     }

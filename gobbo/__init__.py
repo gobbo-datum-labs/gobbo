@@ -11,7 +11,7 @@ Copyright 2026 Gobbo Datum Labs. Inventor / original technical authorship: Adam 
 Licensed under Apache-2.0; see LICENSE, NOTICE, and ATTRIBUTION.md in the package root.
 """
 
-__version__ = "4.0.0"
+__version__ = "4.1.0"
 
 from gobbo.core.gobbo import (
     GobboError,
@@ -99,6 +99,8 @@ from gobbo.core.stamp_sentence import (
     build_gobbo_sentence,
     build_stamp_sentence,
 )
+from gobbo.core.levels import LevelError, LevelRow, level_row, level_table
+from gobbo.core import directions
 from gobbo.core.voxel_traverse import (
     TraversalStep,
     VoxelTraverseError,
@@ -193,4 +195,11 @@ __all__ = [
     "ecef_to_gobbo",
     "path_int_from_grid_cell",
     "traverse_voxels_between_ecef",
+    # Level table (spec/LEVELS.md)
+    "LevelError",
+    "LevelRow",
+    "level_row",
+    "level_table",
+    # Directions by whole numbers (spec/DIRECTIONS.md)
+    "directions",
 ]

@@ -38,5 +38,19 @@ Also here: exact bounds, the GHN frame, Gobbo Azimuth and Tilt
 (`ecefOffsetToTwoTd`) and the Gobbo Voxels along a segment
 (`traverseVoxelsBetweenEcef`).
 
+On Android: how to put a `Location`'s latitude, longitude, height and the
+compass heading into a record is in [`docs/PHONES.md`](../docs/PHONES.md).
+The level table (`Levels.row(26)`, `Levels.table()`) gives the edge of the
+Gobbo Voxel at every level and the written digits that reach it
+([`spec/LEVELS.md`](../spec/LEVELS.md)).
+
+Directions by whole numbers: the frame of a place (`Directions.frame`), North, East,
+Down of a displacement (`Directions.toNed`, `Directions.fromNed`) and a true heading and pitch
+as Gobbo Azimuth and Gobbo Tilt (`Directions.headingToGobbo`, `Directions.gobboToHeading`), in the Gobbo frame
+(`"gobbo"`, the G-Line, H-Plane and N-Line) or the drone frame (`"drone"`,
+true north and straight down through the ellipsoid). Whole picometres and
+picodegrees, the same answer in every language
+([`spec/DIRECTIONS.md`](../spec/DIRECTIONS.md)).
+
 Test: `gradle test`. Licence: Apache-2.0. Please credit "Gobbo 9D Voxel Datum
 and Gobbo STAMP Technology" ([ATTRIBUTION](../ATTRIBUTION.md)).

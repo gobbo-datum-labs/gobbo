@@ -47,18 +47,39 @@ connects to a server as an assistant would.
 
 | Tool | What it does |
 |---|---|
-| `locate` | The Gobbo Voxel that contains a latitude, longitude and altitude, at a depth or for a position uncertainty |
+| `locate` | The Gobbo Voxel of a latitude and longitude (and a height, when one is stated): at the size the stated position error calls for (5 m is depth 26 everywhere), at a depth you name, or at depth 60 when no error is stated |
 | `voxel_info` | Centre, edge length and parent of a Gobbo Voxel address |
-| `make_stamp` | One STAMP with its sentence and `stamp_id`, and its STAMP vector on request |
-| `score_forecast` | An E-STAMP scored against the STAMP that arrived |
+| `make_stamp` | One STAMP as an exact record of the size line (`stampv:4`): its record ID, its fact ID and the written address of its Gobbo Voxel, and its STAMP vector on request |
+| `score_forecast` | An E-STAMP scored against the STAMP that arrived (earlier line, `stampv:2`) |
 | `vector_between` | Distance, Gobbo Azimuth and Gobbo Tilt between two places |
-| `convert_to_stamps` | GeoJSON, CSV, ADS-B, GPX, KML or METAR text turned into STAMPs |
+| `convert_to_stamps` | GeoJSON, CSV, ADS-B, GPX, KML or METAR text turned into STAMPs (earlier line, `stampv:2`) |
 | `get_stamps` | Public STAMPs recorded around a place: live NOAA, NWS and FAA weather, each as a STAMP sentence. `forecast=true` returns E-STAMPs. `include_vector=true` adds each STAMP's vector |
 | `find_similar_stamps` | The public STAMPs around a place that are most like a fact you describe, ranked by the STAMP vector |
 
 Every tool is read-only. Only `get_stamps` and `find_similar_stamps` use the
 network; they read the public STAMP collection at `GOBBO_API_URL` (default
 `https://gobbodatumlabs.com`), with `GOBBO_API_KEY` if the host needs one.
+
+#### `make_stamp` invents nothing
+
+`make_stamp` writes the size line ([`spec/STAMP_LINE_4.md`](../spec/STAMP_LINE_4.md))
+and fills in nothing the data does not state:
+
+| You give | What the record holds |
+|---|---|
+| `lat`, `lon` | Degrees, both as numbers or both as text exactly as written (text keeps every digit) |
+| `time` | UTC as written: `2026` is the whole year, `2026-12-19` the whole day, `2026-12-19T10:20:17.123Z` that millisecond. A Unix count needs `time_unit` (`s`, `ms`, `us`, `ns` or `fs`) |
+| `assignment`, `metric`, `value` | The subject, what was measured (with its unit in the name, such as `ground_speed_kt`) and the value as written: `007` is not `7` |
+| `source`, `fact_kind` | Who produced it, and `raw_measurement`, `derived_measurement`, `estimate`, `label` or `correction`. Both must be stated |
+| `position_error_m` (only if stated) | The Gobbo Voxel is the size of that error: 5 m is depth 26, about 15 m, everywhere on Earth. Left out, the position is read as exact (depth 60) and the record says `"not stated"` |
+| `alt_m` (only if stated) | Metres above the WGS84 ellipsoid. Left out, the record is the point on the ellipsoid and holds no height |
+| `error` (only if stated) | The stated error of the value, in the value's unit |
+
+The answer is the record with `stampId` (the record ID), `factId` (the same
+for every producer of the same fact) and `address` (`gv1:<depth>:<pathInt>:<check>`).
+A time with an offset such as `+10:00`, a Unix count with no unit, a position
+error of zero or less, and a latitude or longitude out of range are refused.
+The size line defines no sentence, so the answer has none.
 
 ### What `get_stamps` returns
 
@@ -198,7 +219,8 @@ compare_stamp_vectors(a.vector, b.vector)
 Store the vector beside the STAMP in any vector database. Each part has a
 fixed place (centre of the Gobbo Voxel, time, value, then the text parts), so
 a search can weight place, time, subject or metric as it needs. The
-`make_stamp` tool returns it when `include_vector` is true.
+`make_stamp` tool returns the vector of its record (`stampvec:2`, the same
+layout with the time taken from the time cell) when `include_vector` is true.
 
 Two more vectors are in `gobbo.meaning`:
 

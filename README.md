@@ -8,11 +8,13 @@
 
 **The standard:** the written specification is in [`spec/`](spec/README.md) and the shared conformance pack every implementation must pass is in [`conformance/`](conformance/README.md).
 
-**Languages:** Python (`pip install gobbo`), TypeScript (`npm install @gobbodatumlabs/gobbo`, source in [`ts/`](ts)), [Go](go) (`go get github.com/gobbo-datum-labs/gobbo/go@v1.2.0`), [Swift](swift) (add this repository's address as a package, version 4.0.0), [Rust](rust), [C](c), [Kotlin](kotlin) and [C# / .NET](csharp). Each works out the same Gobbo Voxel from latitude, longitude and altitude, mints the same `stamp_id`, writes the same sentence, builds the same STAMP vector and scores E-STAMPs the same way; all eight are held to the same conformance pack. **Databases:** the same answers as SQL functions inside [PostgreSQL and Oracle](sql) (Gobbo Voxel, `stamp_id`, sentence, STAMP vector), held to the same pack.
+**Languages:** Python (`pip install gobbo`), TypeScript (`npm install @gobbodatumlabs/gobbo`, source in [`ts/`](ts)), [Go](go) (`go get github.com/gobbo-datum-labs/gobbo/go@v1.3.0`), [Swift](swift) (add this repository's address as a package, version 4.1.0), [Rust](rust), [C](c), [Kotlin](kotlin) and [C# / .NET](csharp). Each works out the same Gobbo Voxel from latitude, longitude and altitude, mints the same `stamp_id`, writes the same sentence, builds the same STAMP vector and scores E-STAMPs the same way; all eight are held to the same conformance pack. **Databases:** the same answers as SQL functions inside [PostgreSQL and Oracle](sql) (Gobbo Voxel, `stamp_id`, sentence, STAMP vector), held to the same pack.
 
 **The exactitude line (new in 4.0.0):** a second way to make a record, beside the first and changing nothing in it. Depth comes from the stated position error by strict containment at factor 1.0. When no error is stated the record says "not stated" and none is invented. Anything out of range is refused, never altered. Each record has a record ID (`stampv:3`), a fact ID that two producers of the same fact share (`factv:1`), a written address with check digits (`gv1:25:24961077860043419834183:96`) and the same STAMP vector. Every build gives the same answers; see [`spec/STAMP_LINE_3.md`](spec/STAMP_LINE_3.md).
 
-**For AI:** a STAMP server for AI assistants (`pip install "gobbo[mcp]"`, then `gobbo-mcp`), converters from GeoJSON, CSV, ADS-B, GPX, KML, METAR, weather model files (GRIB2, NetCDF), GeoTIFF and LAS, the STAMP vector (one fixed vector per STAMP, identical for identical STAMP data in every language), and give-to-get sharing at coarse Gobbo Voxels. See [`docs/AI_NATIVE.md`](docs/AI_NATIVE.md).
+**The size line (new in 4.1.0):** the Gobbo Voxel of a record is the stated position at the size the stated error calls for, so the same error gives the same level everywhere on Earth: 5 m is level 26, about 15 m. With no error recorded the position is read as exact (level 60) and the record says "not stated". Every value enters as letters and is kept as written: `007` is not `7`. Height is stated or not stated, never filled in. Time is a UTC cell at the resolution written: `2026` is the whole year, `2026-12-19` the whole day. Each record has a record ID (`stampv:4`), a fact ID (`factv:2`), the written address and a vector (`stampvec:2`). The line stands beside the earlier ones and changes none of them. Every build gives the same answers; see [`spec/STAMP_LINE_4.md`](spec/STAMP_LINE_4.md), the [level table](#levels-the-edge-of-every-gobbo-voxel-and-the-digits-that-reach-it) and, for iPhone and Android, [`docs/PHONES.md`](docs/PHONES.md).
+
+**For AI:** a STAMP server for AI assistants (`pip install "gobbo[mcp]"`, then `gobbo-mcp`; its `make_stamp` tool writes the size line and fills in nothing the data does not state), converters from GeoJSON, CSV, ADS-B, GPX, KML, METAR, weather model files (GRIB2, NetCDF), GeoTIFF and LAS, the STAMP vector (one fixed vector per STAMP, identical for identical STAMP data in every language), and give-to-get sharing at coarse Gobbo Voxels. See [`docs/AI_NATIVE.md`](docs/AI_NATIVE.md).
 
 Universal positioning framework for converting spatial data to Gobbo octree paths. "The one datum to rule them all."
 
@@ -97,6 +99,170 @@ forecast = gobbo.create_estamp(
 print(forecast.sentence)  # … ground_speed will be 450 kt ±5, per gdl.forecast, issued …
 print(gobbo.score_estamp(forecast, seen).sentence)
 ```
+
+## Levels: the edge of every Gobbo Voxel and the digits that reach it
+
+Every level halves the edge of the Gobbo Voxel, from 1,000,000 km at level 0
+to 0.87 nm at level 60. The table shows one latitude written three ways, with
+the fewest digits that reach each level. The same digits work for a
+longitude.
+
+<!-- level-table:start -->
+| Level | Edge of the Gobbo Voxel | Degrees, minutes, seconds | Degrees, decimal minutes | Decimal degrees |
+|---|---|---|---|---|
+| 0 | 1,000,000 km | 13° | 13° | 13° |
+| 1 | 500,000 km | 13° | 13° | 13° |
+| 2 | 250,000 km | 13° | 13° | 13° |
+| 3 | 125,000 km | 13° | 13° | 13° |
+| 4 | 62,500 km | 13° | 13° | 13° |
+| 5 | 31,250 km | 13° | 13° | 13° |
+| 6 | 15,625 km | 13° | 13° | 13° |
+| 7 | 7,813 km | 13° | 13° | 13° |
+| 8 | 3,906 km | 13° | 13° | 13° |
+| 9 | 1,953 km | 13° | 13° | 13° |
+| 10 | 977 km | 13° | 13° | 13° |
+| 11 | 488 km | 13° | 13° | 13° |
+| 12 | 244 km | 13° | 13° | 13° |
+| 13 | 122 km | 13° | 13° | 13° |
+| 14 | 61.0 km | 13° 26′ | 13° 26′ | 13.4° |
+| 15 | 30.5 km | 13° 26′ | 13° 26′ | 13.4° |
+| 16 | 15.3 km | 13° 26′ | 13° 26′ | 13.4° |
+| 17 | 7.63 km | 13° 26′ | 13° 26′ | 13.44° |
+| 18 | 3.81 km | 13° 26′ | 13° 26′ | 13.44° |
+| 19 | 1.91 km | 13° 26′ | 13° 26′ | 13.44° |
+| 20 | 0.95 km | 13° 26′ 12″ | 13° 26.2′ | 13.437° |
+| 21 | 477 m | 13° 26′ 12″ | 13° 26.2′ | 13.437° |
+| 22 | 238 m | 13° 26′ 12″ | 13° 26.2′ | 13.437° |
+| 23 | 119 m | 13° 26′ 12″ | 13° 26.21′ | 13.437° |
+| 24 | 59.6 m | 13° 26′ 12″ | 13° 26.21′ | 13.4368° |
+| 25 | 29.8 m | 13° 26′ 12.3″ | 13° 26.21′ | 13.4368° |
+| 26 | 14.9 m | 13° 26′ 12.3″ | 13° 26.206′ | 13.4368° |
+| 27 | 7.45 m | 13° 26′ 12.3″ | 13° 26.206′ | 13.43676° |
+| 28 | 3.73 m | 13° 26′ 12.3″ | 13° 26.206′ | 13.43676° |
+| 29 | 1.86 m | 13° 26′ 12.35″ | 13° 26.206′ | 13.43676° |
+| 30 | 0.93 m | 13° 26′ 12.35″ | 13° 26.2058′ | 13.436763° |
+| 31 | 466 mm | 13° 26′ 12.35″ | 13° 26.2058′ | 13.436763° |
+| 32 | 233 mm | 13° 26′ 12.346″ | 13° 26.2058′ | 13.436763° |
+| 33 | 116 mm | 13° 26′ 12.346″ | 13° 26.20576′ | 13.436763° |
+| 34 | 58.2 mm | 13° 26′ 12.346″ | 13° 26.20576′ | 13.4367627° |
+| 35 | 29.1 mm | 13° 26′ 12.3457″ | 13° 26.20576′ | 13.4367627° |
+| 36 | 14.6 mm | 13° 26′ 12.3457″ | 13° 26.205761′ | 13.4367627° |
+| 37 | 7.28 mm | 13° 26′ 12.3457″ | 13° 26.205761′ | 13.43676269° |
+| 38 | 3.64 mm | 13° 26′ 12.3457″ | 13° 26.205761′ | 13.43676269° |
+| 39 | 1.82 mm | 13° 26′ 12.34568″ | 13° 26.2057613′ | 13.43676269° |
+| 40 | 0.91 mm | 13° 26′ 12.34568″ | 13° 26.2057613′ | 13.436762689° |
+<!-- level-table:end -->
+
+- One degree is 111.3 km, one minute is 1,855 m and one second is 30.9 m,
+  measured on the equator, so the digits are enough anywhere on Earth.
+- A height in whole metres reaches level 29. One decimal of a metre reaches
+  level 33, two reach 36, three reach 39 and four reach 43.
+- The level of a record still comes from its stated error, never from how
+  many digits were written.
+
+The table is built into every SDK and both databases, for all 61 levels
+(0 to 60). The rule is in [`spec/LEVELS.md`](spec/LEVELS.md) and every build
+is tested against the same file,
+[`conformance/level-table-vectors.json`](conformance/level-table-vectors.json).
+
+A phone gives latitude and longitude as a 64-bit number, which reaches level
+58 everywhere. How to put an iPhone's or an Android phone's latitude,
+longitude, height and compass into a record is in
+[`docs/PHONES.md`](docs/PHONES.md).
+
+```python
+import gobbo
+
+row = gobbo.level_row(26)
+print(row.edge_pm)                      # 14901161193847 picometres (14.9 m)
+print(row.dms_unit, row.dms_decimals)   # second 1   -> 13° 26′ 12.3″
+print(row.dm_unit, row.dm_decimals)     # minute 3   -> 13° 26.206′
+print(row.dd_decimals)                  # 4          -> 13.4368°
+print(len(gobbo.level_table()))         # 61
+```
+
+| Language | One level | All 61 levels |
+|---|---|---|
+| Python | `gobbo.level_row(26)` | `gobbo.level_table()` |
+| TypeScript | `levelRow(26)` | `levelTable()` |
+| Rust | `gobbo::level_row(26)` | `gobbo::level_table()` |
+| C | `gobbo_level_row(26)` | call it for 0 to 60 |
+| Go | `gobbo.LevelRow(26)` | `gobbo.LevelTable()` |
+| Kotlin | `Levels.row(26)` | `Levels.table()` |
+| Swift | `Levels.row(26)` | `Levels.table()` |
+| C# | `Levels.Row(26)` | `Levels.Table()` |
+| PostgreSQL | `SELECT * FROM gobbo.level_row(26)` | `SELECT * FROM gobbo.level_table()` |
+| Oracle | `gobbo.level_row(26)` | `SELECT * FROM TABLE(gobbo.level_table)` |
+
+## Directions: the G-Line, H-Plane and N-Line by whole numbers
+
+Every direction at a place is worked out with whole numbers, so every
+language and both databases give the same answer, digit for digit. A length
+is whole picometres. An angle is whole picodegrees (10^12 to the degree). A
+unit direction is three whole numbers in parts of 10^30.
+
+There are two frames, and every call names the one it wants. Nothing is
+assumed.
+
+- **`"gobbo"`**: Down is the G-Line, the straight line to the Earth's
+  centre. North is the N-Line, in the H-Plane. This is the frame the datum
+  has always had.
+- **`"drone"`**: Down is straight down through the WGS 84 ellipsoid and
+  North is true north. This is the North, East, Down (NED) that a drone, a
+  phone and a survey use.
+
+East is the same in both. North and Down are tipped from one frame to the
+other: not at all on the equator and at the poles, and at most 0.19 degrees
+near latitude 45. At Sydney the tip is 0.178 degrees, so 1 km flown level to
+the north in the drone frame is 3.1 m off level in the Gobbo frame.
+
+```python
+from gobbo import directions as d
+
+# A drone 120 m above the ellipsoid at Sydney airport, as a point in picometres.
+x, y, z = d.point_of_position(-33.9461, 151.1772, 120.0)
+
+# 1 km north in the drone's North, East, Down, as a displacement along the Earth's axes.
+dx, dy, dz = d.from_ned(x, y, z, 1000 * 10**12, 0, 0, "drone")
+# (-489233735993933, 269212100277264, 829563256557161)
+
+d.to_ned(x, y, z, dx, dy, dz, "drone")    # (1000000000000000, 0, 0)
+d.to_ned(x, y, z, dx, dy, dz, "gobbo")    # (999995171681112, 0, -3107509366430)
+
+# True heading 045 and pitch 10 up, as Gobbo Azimuth and Gobbo Tilt, and back.
+azimuth, tilt = d.heading_to_gobbo(x, y, z, 45 * d.DEGREE, 10 * d.DEGREE, "drone")
+# (336248761909724, 118731837729763): 336.248761909724 and 118.731837729763 degrees
+d.gobbo_to_heading(x, y, z, azimuth, tilt, "drone")    # (45000000000000, 10000000000000)
+```
+
+A place is the centre of a Gobbo Voxel (`point_of_voxel`) or a stated
+position (`point_of_position`). The other functions are `frame` (the three
+unit directions), `to_ned` and `from_ned`, `azimuth_tilt` and
+`from_azimuth_tilt`, `heading_pitch` and `from_heading_pitch`,
+`heading_to_gobbo` and `gobbo_to_heading`, and `ellipsoid_k`. In the drone
+frame a heading is the true heading. In the Gobbo frame it is the local
+azimuth from the N-Line. An angle outside its range is refused, never
+wrapped.
+
+| Language | The frame of a place | True heading and pitch to Gobbo Azimuth and Tilt |
+|---|---|---|
+| Python | `gobbo.directions.frame(x, y, z, "drone")` | `gobbo.directions.heading_to_gobbo(x, y, z, heading, pitch, "drone")` |
+| TypeScript | `directionFrame(x, y, z, "drone")` | `headingToGobbo(x, y, z, heading, pitch, "drone")` |
+| Rust | `gobbo::direction_frame(&point, "drone")` | `gobbo::heading_to_gobbo(&point, &heading, &pitch, "drone")` |
+| C | `gobbo_direction_frame(x, y, z, "drone")` | `gobbo_heading_to_gobbo(x, y, z, heading, pitch, "drone")` |
+| Go | `gobbo.DirectionFrameAt(point, "drone")` | `gobbo.HeadingToGobbo(point, heading, pitch, "drone")` |
+| Kotlin | `Directions.frame(point, "drone")` | `Directions.headingToGobbo(point, heading, pitch, "drone")` |
+| Swift | `Directions.frame(point, "drone")` | `Directions.headingToGobbo(point, heading, pitch, "drone")` |
+| C# | `Directions.Frame(point, "drone")` | `Directions.HeadingToGobbo(point, heading, pitch, "drone")` |
+| PostgreSQL | `SELECT * FROM gobbo.direction_frame(x, y, z, 'drone')` | `SELECT * FROM gobbo.heading_to_gobbo(x, y, z, heading, pitch, 'drone')` |
+| Oracle | `gobbo.direction_frame(x, y, z, 'drone')` | `gobbo.heading_to_gobbo(x, y, z, heading, pitch, 'drone')` |
+
+The rule is in [`spec/DIRECTIONS.md`](spec/DIRECTIONS.md). Every build is
+tested against the same 3,740 cases,
+[`conformance/direction-vectors.json`](conformance/direction-vectors.json),
+and against each other on random cases. The float functions of the GHN frame
+below are unchanged. Magnetic north is not part of this: it needs a model of
+the Earth's field and a date, which sit above the datum.
 
 ## Features
 
@@ -205,11 +371,12 @@ tests need the geospatial extra (`pip install "gobbo[geospatial]"`).
 | `gobbo/docs/training/` | Lessons 0–8 — full beginner-to-formal course |
 | `gobbo/docs/formal/PRIMER.md` | Formal primer → frozen specs bridge |
 | `gobbo/examples/` | Runnable training example scripts |
-| `spec/` | The Gobbo STAMP Standard: STAMP, `stampv:2`, exact datum transform |
+| `spec/` | The Gobbo STAMP Standard: STAMP, `stampv:2`, exact datum transform, the size line, the level table, directions by whole numbers |
 | `conformance/` | Shared conformance pack (golden vectors for every language) |
 | `ts/`, `rust/`, `c/`, `go/`, `kotlin/`, `swift/`, `csharp/` | The other language SDKs |
 | `sql/` | Gobbo functions inside PostgreSQL and Oracle |
 | `embedded/` | ESP32 and other small boards: the C interface with no operating system underneath |
+| `docs/PHONES.md` | iPhone and Android: latitude, longitude, height and compass in Gobbo records |
 | `docs/PAIRWISE_LINES_AND_ENRICHMENTS.md` | Pairwise lines, §7 encoding, E-STAMP linear model, parent/child means |
 | `gobbo/core/gobbo.py` | Octree path generation, converters, spatial ops |
 | `gobbo/core/gobbo_exact.py` | Exact fixed-point identity core (epoch v2) |

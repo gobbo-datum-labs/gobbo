@@ -1,6 +1,6 @@
 {
   "name": "@gobbodatumlabs/gobbo",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Gobbo 9D Voxel Datum and Gobbo STAMP for TypeScript and JavaScript: exact voxel addresses, STAMP ids and sentences, E-STAMP scoring.",
   "author": "Gobbo Datum Labs <support@gobbodatumlabs.com>",
   "contributors": [
@@ -30,6 +30,9 @@
     "./estamp": { "types": "./dist/estamp.d.ts", "import": "./dist/estamp.js" },
     "./stamp-vector": { "types": "./dist/stamp-vector.d.ts", "import": "./dist/stamp-vector.js" },
     "./line3": { "types": "./dist/line3.d.ts", "import": "./dist/line3.js" },
+    "./line4": { "types": "./dist/line4.d.ts", "import": "./dist/line4.js" },
+    "./levels": { "types": "./dist/levels.d.ts", "import": "./dist/levels.js" },
+    "./directions": { "types": "./dist/directions.d.ts", "import": "./dist/directions.js" },
     "./stamp-expected-linear": { "types": "./dist/stamp-expected-linear.d.ts", "import": "./dist/stamp-expected-linear.js" },
     "./datum-conformance": { "types": "./dist/datum-conformance.d.ts", "import": "./dist/datum-conformance.js" },
     "./collection": { "types": "./dist/collection.d.ts", "import": "./dist/collection.js" }

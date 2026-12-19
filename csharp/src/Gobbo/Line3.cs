@@ -90,7 +90,7 @@ namespace GobboDatumLabs
             return GobboDatum.CeilDiv(GobboDatum.Float64ToFx(errorM), GobboDatum.FxPerPm);
         }
 
-        private static BigInteger[] GridPm(double lat, double lon, double alt)
+        internal static BigInteger[] GridPm(double lat, double lon, double alt)
         {
             if (!Finite(lat) || !Finite(lon) || !Finite(alt)) throw Refuse("latitude, longitude and height must be finite numbers");
             if (lat < -90.0 || lat > 90.0) throw Refuse("latitude must be from -90 to 90");
@@ -139,7 +139,7 @@ namespace GobboDatumLabs
             return new Voxel(GobboDatum.PathIntFromGobboPm(g, depth), depth);
         }
 
-        private static void CheckAddress(BigInteger pathInt, long depth)
+        internal static void CheckAddress(BigInteger pathInt, long depth)
         {
             if (depth < 0 || depth > MaxDepth) throw Refuse("depth must be a whole number from 0 to 60");
             if (pathInt.Sign < 0 || pathInt >= (BigInteger.One << (int)(3 * depth)))
@@ -156,7 +156,7 @@ namespace GobboDatumLabs
             return depthA <= depthB && (pathB >> (int)(3 * (depthB - depthA))) == pathA;
         }
 
-        private static string CheckTime(string name, long ms)
+        internal static string CheckTime(string name, long ms)
         {
             if (ms < 0 || ms > MaxTimeMs) throw Refuse(name + " must be whole milliseconds from 0 to 253402300799999");
             return ms.ToString(CultureInfo.InvariantCulture);
@@ -191,7 +191,7 @@ namespace GobboDatumLabs
             }
         }
 
-        private static string Number(string name, double? value)
+        internal static string Number(string name, double? value)
         {
             if (!value.HasValue) return "";
             if (!Finite(value.Value)) throw Refuse(name + " must be finite");

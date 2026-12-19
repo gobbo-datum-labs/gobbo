@@ -13,7 +13,7 @@ SDK.
 | Database | File | How it is built | Install |
 |---|---|---|---|
 | PostgreSQL 13 and later | [`postgresql/gobbo.sql`](postgresql/gobbo.sql) | Plain SQL and PL/pgSQL. No extension, no C code, no superuser. | `psql "$DATABASE_URL" -f sql/postgresql/gobbo.sql` |
-| Oracle Database | [`oracle/gobbo.sql`](oracle/gobbo.sql) | A Java class inside the database (Oracle JVM), five SQL types and the PL/SQL package `GOBBO`. | `sqlplus user/password@//host:1521/service @sql/oracle/gobbo.sql` |
+| Oracle Database | [`oracle/gobbo.sql`](oracle/gobbo.sql) | A Java class inside the database (Oracle JVM), fourteen SQL types and the PL/SQL package `GOBBO`. | `sqlplus user/password@//host:1521/service @sql/oracle/gobbo.sql` |
 
 Running a file again replaces the functions in place.
 
@@ -42,6 +42,52 @@ installed into.
 
 Latitude and longitude are WGS-84 degrees, altitude is metres above the
 ellipsoid, depth is 0 to 60.
+
+**The size line** ([`spec/STAMP_LINE_4.md`](../spec/STAMP_LINE_4.md)). The
+Gobbo Voxel is the stated position at the size the stated error calls for:
+the same error gives the same size everywhere. Every cell can enter as
+letters, and letters are kept and hashed exactly as written, so `007` and
+`7` are two different records. No height means "not stated" (the point on
+the ellipsoid); no error means "not stated" (the position is read as exact,
+depth 60).
+
+| Function | Answer |
+|---|---|
+| `gobbo.make_record_4(...)` | One record from what a producer states: its Gobbo Voxel, its time cell, its record ID (`stampv:4`), its fact ID (`factv:2`) and its written address. For a table, call it once for every value cell |
+| `gobbo.voxel_for_error_4(lat, lon, alt, error_m)`, `gobbo.voxel_for_text(lat_text, lon_text, alt_text, error_text)` | The Gobbo Voxel of a position given as numbers, or as letters |
+| `gobbo.time_cell(text)`, `gobbo.time_cell_from_unix(count, unit)`, `gobbo.time_contains(a, b)` | A UTC time cell as written (`2026` is the whole year, `2026-12-19` the whole day); the cell of a Unix count in a stated unit; whether one cell holds another |
+| `gobbo.stamp4_id(...)`, `gobbo.stamp4_canonical(...)`, `gobbo.fact2_id(...)`, `gobbo.fact2_canonical(...)` | The record ID and the fact ID of a record, and the strings they are the SHA-256 of |
+| `gobbo.stamp4_vector(...)` | The STAMP vector of a record of this line (`stampvec:2`) |
+| `gobbo.compare_voxels(path_a, depth_a, path_b, depth_b)` | Two Gobbo Voxels: the same location, one holding the other, or apart; then centre to centre and each edge, in whole picometres |
+| `gobbo.decimal_fx(text)`, `gobbo.decimal_float8(text)`, `gobbo.float8_from_fx(fx)`, `gobbo.size_depth(r_pm)` | A decimal text as a whole number at the 10^30 scale; its nearest float64; the depth for an error radius |
+| `gobbo.level_row(level)`, `gobbo.level_table()` | The level table ([`spec/LEVELS.md`](../spec/LEVELS.md)): for a level from 0 to 60, the edge of the Gobbo Voxel in whole picometres and the fewest written digits of a latitude or longitude that reach it, in degrees, minutes and seconds, in degrees and decimal minutes and in decimal degrees, with the decimals of a height. In Oracle the level column is `voxel_level` and all rows are `SELECT * FROM TABLE(gobbo.level_table)` |
+
+**Directions by whole numbers** ([`spec/DIRECTIONS.md`](../spec/DIRECTIONS.md)).
+The G-Line, the H-Plane and the N-Line of a place, the North, East and Down
+a drone uses there, and the turns between them and Gobbo Azimuth and Gobbo
+Tilt. A length is whole picometres (`_pm`), an angle whole picodegrees
+(`_pdeg`, 10^12 to the degree) and a unit direction three whole numbers in
+parts of 10^30. `kind` is `'gobbo'` (Down is the G-Line to the Earth's
+centre, North is the N-Line) or `'drone'` (Down is straight down through the
+WGS 84 ellipsoid, North is true north); it must be given.
+
+| Function | Answer |
+|---|---|
+| `gobbo.point_of_voxel(path_int, depth)`, `gobbo.point_of_position(lat, lon, alt)` | A place as a point: the centre of a Gobbo Voxel, or a stated position (no height means the point on the ellipsoid). `x_pm`, `y_pm`, `z_pm` |
+| `gobbo.direction_frame(x_pm, y_pm, z_pm, kind)` | North, East and Down at the point, nine whole numbers `north_x` to `down_z` |
+| `gobbo.to_ned(x_pm, y_pm, z_pm, dx_pm, dy_pm, dz_pm, kind)`, `gobbo.from_ned(x_pm, y_pm, z_pm, north_pm, east_pm, down_pm, kind)` | A displacement as North, East and Down at the point, and back |
+| `gobbo.azimuth_tilt(dx_pm, dy_pm, dz_pm)`, `gobbo.from_azimuth_tilt(azimuth_pdeg, tilt_pdeg, distance_pm)` | Gobbo Azimuth, Gobbo Tilt and distance of a displacement, and back |
+| `gobbo.heading_pitch(north_pm, east_pm, down_pm)`, `gobbo.from_heading_pitch(heading_pdeg, pitch_pdeg, distance_pm)` | Heading, pitch and distance of a displacement given as North, East and Down, and back |
+| `gobbo.heading_to_gobbo(x_pm, y_pm, z_pm, heading_pdeg, pitch_pdeg, kind)`, `gobbo.gobbo_to_heading(x_pm, y_pm, z_pm, azimuth_pdeg, tilt_pdeg, kind)` | A heading and pitch at the point as Gobbo Azimuth and Gobbo Tilt, and back. With `'drone'` the heading is the true heading |
+| `gobbo.ellipsoid_k(x_pm, y_pm, z_pm)` | The whole number K that fixes straight down through the ellipsoid at the point |
+
+An input that the rule refuses raises an error; nothing is put in its place.
+An angle outside its range is refused, never wrapped.
+
+The exactitude line of 4.0.0 ([`spec/STAMP_LINE_3.md`](../spec/STAMP_LINE_3.md))
+is here too, unchanged: `gobbo.voxel_for_error`, `gobbo.stamp3_id`,
+`gobbo.fact_id`, `gobbo.stamp3_vector`, `gobbo.format_address`,
+`gobbo.parse_address` and `gobbo.voxel_contains`.
 
 ## PostgreSQL
 
@@ -73,6 +119,20 @@ SELECT gobbo.stamp_id(path_int => 48752105195397304363, depth => 22,
          temporal => '1752444000000', assignment => 'callsign:GDL1',
          metric => 'ground_speed', point => '452',
          created_at_ms => 1752444000123, source => 'adsb.lol');
+
+-- The size line: one record for every value cell of a table of letters.
+-- Here the value column is air_temperature; an empty cell makes no record,
+-- and an empty error cell is "error not stated".
+SELECT o.id, r.stamp_id, r.fact_id, r.address
+  FROM observations o,
+       LATERAL gobbo.make_record_4(
+         time_text => o.time_utc, assignment => o.station,
+         metric => 'air_temperature_celsius', point => o.air_temperature,
+         source => 'weather table', created_at_ms => 1797653100000,
+         fact_kind => 'raw_measurement', lat_text => o.latitude,
+         lon_text => o.longitude,
+         position_error_text => NULLIF(o.error_m, '')) r
+ WHERE o.air_temperature <> '';
 ```
 
 - `path_int` is `numeric` (it can have 55 digits). `float8`, `numeric` and
@@ -127,6 +187,17 @@ INSERT INTO stamps (stamp_vector) VALUES (TO_VECTOR(
     temporal => '1752444000000', assignment => 'callsign:GDL1',
     metric => 'ground_speed', point => '452', created_at_ms => 1752444000123,
     source => 'adsb.lol'), 512, FLOAT64));
+
+-- The size line: one record for every value cell of a table of letters.
+SELECT t.id, t.r.stamp_id, t.r.fact_id, t.r.address
+  FROM (SELECT o.id, gobbo.make_record_4(
+                 time_text => o.time_utc, assignment => o.station,
+                 metric => 'air_temperature_celsius', point => o.air_temperature,
+                 source => 'weather table', created_at_ms => 1797653100000,
+                 fact_kind => 'raw_measurement', lat_text => o.latitude,
+                 lon_text => o.longitude, position_error_text => o.error_m) r
+          FROM observations o
+         WHERE o.air_temperature IS NOT NULL) t;
 ```
 
 - `path_int` is `VARCHAR2` in Oracle: a Gobbo Voxel path can have 55 digits
@@ -140,7 +211,18 @@ INSERT INTO stamps (stamp_vector) VALUES (TO_VECTOR(
   `TO_VECTOR(..., 512, FLOAT64)`, which keeps every bit.
 - Oracle treats an empty string as NULL, so an empty text part of a STAMP
   and a missing one are the same here. The standard already hashes them the
-  same way.
+  same way. In the size line this also means an empty height or error text
+  is "not stated" in Oracle (rule 4 of the table rule, applied by the
+  database itself); the three pack cases that expect an empty height or
+  error text to be refused cannot be put to Oracle and are counted apart.
+- Directions add the types `GOBBO_FRAME_T`, `GOBBO_NED_PM_T`,
+  `GOBBO_AZIMUTH_TILT_T` and `GOBBO_HEADING_PITCH_T`; a point or a
+  displacement along the Earth's axes is `GOBBO_XYZ_PM_T`. Their numbers are
+  `NUMBER`, which holds every one of them exactly. `distance_pm` is NULL in
+  the answers of `heading_to_gobbo` and `gobbo_to_heading`.
+- The size line adds the types `GOBBO_TIME_CELL_T`, `GOBBO_COMPARISON_T` and
+  `GOBBO_RECORD_T`. A decimal text at the 10^30 scale (`decimal_fx`) is
+  `VARCHAR2`, for the same reason as `path_int`.
 - The schema needs `CREATE PROCEDURE` and `CREATE TYPE`. The database needs
   Oracle JVM. The Java source is written for Java 8.
 - Speed: about 2.4 ms for one position in Oracle Database Free. Compute a
@@ -171,8 +253,8 @@ python sql/test/run_conformance.py oracle "user/pw@host:1521/FREEPDB1"
 
 | Run on | Result |
 |---|---|
-| PostgreSQL 13.23, 16.15 and 18.7 | 409 of 409 checks |
-| Oracle AI Database 26ai Free, release 23.26.4 (Oracle JVM, Java 11) | 501 of 501 checks (the extra ones are the vector as JSON text and stored in a `VECTOR` column) |
+| PostgreSQL 13.23 and 18.7 | 11,154 of 11,154 checks |
+| Oracle AI Database 26ai Free, release 23.26.4 (Oracle JVM, Java 11) | 11,243 of 11,243 checks (the extra ones are the vector as JSON text and stored in a `VECTOR` column; three refusals of an empty height or error text cannot be put to Oracle) |
 
 The checks, from the pack:
 
@@ -187,10 +269,23 @@ The checks, from the pack:
   tenses, and the inputs that must be refused.
 - **STAMP vector** (`stamp-vector-vectors.json`): all 512 numbers of every
   case, the NFC/NFD pair, and the records that must be refused.
+- **The exactitude line** (`stamp-line-3-vectors.json`): containment,
+  time, record ID and fact ID with the vector of each record, written
+  addresses, and every refusal.
+- **The size line** (`stamp-line-4-vectors.json`): decimal texts, error
+  sizes, Gobbo Voxels from numbers and from letters, time cells, Unix
+  counts, time containment, record ID and fact ID with the vector of each
+  record, records made from stated input, comparisons, tables (every value
+  cell through `make_record_4`), and every refusal.
+- **The level table** (`level-table-vectors.json`): all 61 rows and the
+  levels that must be refused.
+- **Directions by whole numbers** (`direction-vectors.json`): all 3,740
+  cases, the refusals included.
 
-Not in the databases, so not claimed: E-STAMP scoring, the GHN frame, Gobbo
-Azimuth and Gobbo Tilt, and the walk of a segment through Gobbo Voxels. Use
-a language SDK for those. `voxel_center_lla` is a display conversion in
+Not in the databases, so not claimed: E-STAMP scoring, the float64 GHN
+frame and the float64 Gobbo Azimuth and Gobbo Tilt (the whole-number ones
+above are here), and the walk of a segment through Gobbo Voxels. Use a
+language SDK for those. `voxel_center_lla` is a display conversion in
 float64; it agrees with the language SDKs to the last digit or the one
 before it (well under a nanometre) and always encodes back to the same
 Gobbo Voxel.

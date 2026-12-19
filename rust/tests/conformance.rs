@@ -483,3 +483,374 @@ fn line3_addresses_and_contains() {
         assert_eq!(got, c["contains"].as_bool().unwrap());
     }
 }
+
+// ---- The size line (spec/STAMP_LINE_4.md) ----
+
+fn hexbits(x: Option<f64>) -> Value {
+    match x {
+        None => Value::Null,
+        Some(v) => Value::String(format!("{:016x}", v.to_bits())),
+    }
+}
+
+fn vector_sha(v: &[f64]) -> String {
+    let mut h = Sha256::new();
+    for x in v {
+        h.update(x.to_be_bytes());
+    }
+    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+}
+
+#[test]
+fn line4_decimal_and_size() {
+    let p = pack("stamp-line-4-vectors.json");
+    assert_eq!((STAMP_LINE_4, FACT_LINE_2, VECTOR_LINE_2), (
+        p["versionLine"].as_str().unwrap(),
+        p["factLine"].as_str().unwrap(),
+        p["vectorLine"].as_str().unwrap()
+    ));
+    let cases = p["decimal"].as_array().unwrap();
+    assert!(cases.len() > 500);
+    for c in cases {
+        let got = decimal_fx(c["text"].as_str().unwrap());
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+        } else {
+            let fx = got.unwrap();
+            assert_eq!(fx.to_string(), c["fx"].as_str().unwrap(), "{c}");
+            assert_eq!(hexbits(Some(float64_from_fx(&fx))), c["float"], "{c}");
+        }
+    }
+    for c in p["size"].as_array().unwrap() {
+        assert_eq!(size_depth(&bigv(&c["rPm"])).unwrap() as i64, c["depth"].as_i64().unwrap(), "{c}");
+    }
+}
+
+#[test]
+fn line4_voxels() {
+    let p = pack("stamp-line-4-vectors.json");
+    for c in p["voxelNumbers"].as_array().unwrap() {
+        let got = voxel_for_error_4(fbits(&c["lat"]).unwrap(), fbits(&c["lon"]).unwrap(), fbits(&c["alt"]), fbits(&c["error"]));
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+        } else {
+            let (path, depth) = got.unwrap();
+            assert_eq!((path, depth as i64), (bigv(&c["pathInt"]), c["depth"].as_i64().unwrap()), "{c}");
+        }
+    }
+    for c in p["voxelText"].as_array().unwrap() {
+        let got = voxel_for_text(c["lat"].as_str().unwrap(), c["lon"].as_str().unwrap(), c["alt"].as_str(), c["error"].as_str());
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+        } else {
+            let (path, depth) = got.unwrap();
+            assert_eq!((path, depth as i64), (bigv(&c["pathInt"]), c["depth"].as_i64().unwrap()), "{c}");
+        }
+    }
+}
+
+#[test]
+fn line4_time() {
+    let p = pack("stamp-line-4-vectors.json");
+    for c in p["time"].as_array().unwrap() {
+        let got = time_cell(c["text"].as_str().unwrap());
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+        } else {
+            let t = got.unwrap();
+            assert_eq!(
+                (t.text.as_str(), t.level as i64, t.start_fs.to_string(), t.end_fs.to_string()),
+                (c["canonical"].as_str().unwrap(), c["level"].as_i64().unwrap(), s(c, "startFs"), s(c, "endFs")),
+                "{c}"
+            );
+        }
+    }
+    for c in p["unix"].as_array().unwrap() {
+        let got = time_cell_from_unix(c["count"].as_str().unwrap().parse::<i128>().unwrap(), c["unit"].as_str().unwrap());
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+        } else {
+            assert_eq!(got.unwrap().text, c["text"].as_str().unwrap(), "{c}");
+        }
+    }
+    for c in p["timeContains"].as_array().unwrap() {
+        let got = time_contains(c["a"].as_str().unwrap(), c["b"].as_str().unwrap()).unwrap();
+        assert_eq!(got, c["contains"].as_bool().unwrap(), "{c}");
+    }
+}
+
+#[test]
+fn line4_stamps() {
+    let p = pack("stamp-line-4-vectors.json");
+    for c in p["stamps"].as_array().unwrap() {
+        let i = &c["input"];
+        let created = i["createdAtMs"].as_str().unwrap().parse::<i128>().unwrap();
+        if created < i64::MIN as i128 || created > i64::MAX as i128 {
+            assert!(refused(c));
+            continue;
+        }
+        let st = Stamp4 {
+            path_int: i["pathInt"].as_str().unwrap().parse().unwrap(),
+            depth: i["depth"].as_i64().unwrap(),
+            temporal: s(i, "temporal"),
+            assignment: s(i, "assignment"),
+            metric: s(i, "metric"),
+            point: s(i, "point"),
+            source: s(i, "source"),
+            created_at_ms: created as i64,
+            fact_kind: s(i, "factKind"),
+            position_error: fbits(&i["positionError"]),
+            point_value: os(i, "pointValue"),
+            lat: fbits(&i["lat"]),
+            lon: fbits(&i["lon"]),
+            alt: fbits(&i["alt"]),
+            lat_text: os(i, "latText"),
+            lon_text: os(i, "lonText"),
+            alt_text: os(i, "altText"),
+            point_error: fbits(&i["pointError"]),
+        };
+        if refused(c) {
+            assert!(stamp_id_4(&st).is_err(), "must refuse: {c}");
+            assert!(stamp_vector_4(&st).is_err(), "must refuse: {c}");
+        } else {
+            assert_eq!(canonical_string_4(&st).unwrap(), c["canonical"].as_str().unwrap());
+            assert_eq!(stamp_id_4(&st).unwrap(), c["stampId"].as_str().unwrap());
+            assert_eq!(fact_canonical_string_4(&st).unwrap(), c["factCanonical"].as_str().unwrap());
+            assert_eq!(fact_id_4(&st).unwrap(), c["factId"].as_str().unwrap());
+            assert_eq!(vector_sha(&stamp_vector_4(&st).unwrap()), c["vectorSha256"].as_str().unwrap(), "{c}");
+        }
+    }
+}
+
+#[test]
+fn line4_records() {
+    let p = pack("stamp-line-4-vectors.json");
+    for c in p["records"].as_array().unwrap() {
+        let i = &c["input"];
+        let got = make_record_4(&RecordInput4 {
+            time: s(i, "time"),
+            assignment: s(i, "assignment"),
+            metric: s(i, "metric"),
+            point: s(i, "point"),
+            source: s(i, "source"),
+            created_at_ms: i["createdAtMs"].as_str().unwrap().parse().unwrap(),
+            fact_kind: s(i, "factKind"),
+            lat: fbits(&i["lat"]),
+            lon: fbits(&i["lon"]),
+            alt: fbits(&i["alt"]),
+            lat_text: os(i, "latText"),
+            lon_text: os(i, "lonText"),
+            alt_text: os(i, "altText"),
+            position_error: fbits(&i["positionError"]),
+            position_error_text: os(i, "positionErrorText"),
+            point_error: fbits(&i["pointError"]),
+            point_value: os(i, "pointValue"),
+        });
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+            continue;
+        }
+        let r = got.unwrap();
+        let st = &r.stamp;
+        let want = &c["record"];
+        assert_eq!(st.path_int.to_string(), want["pathInt"].as_str().unwrap(), "{c}");
+        assert_eq!(st.depth, want["depth"].as_i64().unwrap(), "{c}");
+        assert_eq!(st.temporal, want["temporal"].as_str().unwrap(), "{c}");
+        assert_eq!(hexbits(st.lat), want["lat"], "{c}");
+        assert_eq!(hexbits(st.lon), want["lon"], "{c}");
+        assert_eq!(hexbits(st.alt), want["alt"], "{c}");
+        assert_eq!(hexbits(st.position_error), want["positionError"], "{c}");
+        assert_eq!(r.stamp_id, want["stampId"].as_str().unwrap(), "{c}");
+        assert_eq!(r.fact_id, want["factId"].as_str().unwrap(), "{c}");
+        assert_eq!(r.address, want["address"].as_str().unwrap(), "{c}");
+        assert_eq!(vector_sha(&stamp_vector_4(st).unwrap()), want["vectorSha256"].as_str().unwrap(), "{c}");
+    }
+}
+
+#[test]
+fn line4_compare_and_tables() {
+    let p = pack("stamp-line-4-vectors.json");
+    for c in p["compare"].as_array().unwrap() {
+        let got = compare_voxels(
+            &bigv(&c["pathA"]), c["depthA"].as_i64().unwrap(), &bigv(&c["pathB"]), c["depthB"].as_i64().unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            (got.relation, got.centre_pm.to_string(), got.edge_a_pm.to_string(), got.edge_b_pm.to_string()),
+            (c["relation"].as_str().unwrap(), s(c, "centrePm"), s(c, "edgeAPm"), s(c, "edgeBPm")),
+            "{c}"
+        );
+    }
+    let strings = |v: &Value| -> Vec<String> { v.as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect() };
+    for c in p["tables"].as_array().unwrap() {
+        let header = strings(&c["header"]);
+        let rows: Vec<Vec<String>> = c["rows"].as_array().unwrap().iter().map(strings).collect();
+        let roles = TableRoles {
+            lat: s(c, "lat"),
+            lon: s(c, "lon"),
+            time: s(c, "time"),
+            assignment: s(c, "assignment"),
+            height: os(c, "height"),
+            error: os(c, "error"),
+            metrics: if c["metrics"].is_null() { None } else { Some(strings(&c["metrics"])) },
+            source: s(c, "source"),
+            created_at_ms: c["createdAtMs"].as_str().unwrap().parse().unwrap(),
+            fact_kind: s(c, "factKind"),
+        };
+        let got = records_from_table(&header, &rows, &roles);
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+            continue;
+        }
+        let t = got.unwrap();
+        assert_eq!(t.records.iter().map(|r| r.stamp_id.clone()).collect::<Vec<_>>(), strings(&c["stampIds"]));
+        assert_eq!(t.records.iter().map(|r| r.fact_id.clone()).collect::<Vec<_>>(), strings(&c["factIds"]));
+        assert_eq!(t.records.iter().map(|r| r.address.clone()).collect::<Vec<_>>(), strings(&c["addresses"]));
+        let rows_refused: Vec<i64> = t.refused.iter().map(|(k, _)| *k as i64).collect();
+        let want: Vec<i64> = c["refusedRows"].as_array().unwrap().iter().map(|x| x.as_i64().unwrap()).collect();
+        assert_eq!(rows_refused, want);
+    }
+}
+
+#[test]
+fn level_table_rows() {
+    let p = pack("level-table-vectors.json");
+    assert_eq!(DEGREE_PM.to_string(), s(&p, "degreePm"));
+    let rows = p["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 61);
+    let table = level_table();
+    assert_eq!(table.len(), 61);
+    for (c, from_table) in rows.iter().zip(&table) {
+        let got = level_row(c["level"].as_i64().unwrap()).unwrap();
+        assert_eq!(&got, from_table);
+        assert_eq!(
+            (
+                got.level as i64, got.edge_pm.to_string(), got.dms_unit, got.dms_decimals as i64, got.dm_unit,
+                got.dm_decimals as i64, got.dd_decimals as i64, got.height_decimals as i64,
+            ),
+            (
+                c["level"].as_i64().unwrap(), s(c, "edgePm"), c["dmsUnit"].as_str().unwrap(),
+                c["dmsDecimals"].as_i64().unwrap(), c["dmUnit"].as_str().unwrap(), c["dmDecimals"].as_i64().unwrap(),
+                c["ddDecimals"].as_i64().unwrap(), c["heightDecimals"].as_i64().unwrap(),
+            ),
+            "{c}"
+        );
+    }
+    for level in p["refused"].as_array().unwrap() {
+        assert!(level_row(level.as_i64().unwrap()).is_err(), "{level}");
+    }
+}
+
+// Directions by whole numbers (spec/DIRECTIONS.md)
+
+fn dir_big3(v: &Value) -> [num_bigint::BigInt; 3] {
+    let a = v.as_array().unwrap();
+    let n = |i: usize| a[i].as_str().unwrap().parse::<num_bigint::BigInt>().unwrap();
+    [n(0), n(1), n(2)]
+}
+
+fn dir_big(v: &Value, k: &str) -> num_bigint::BigInt {
+    v[k].as_str().unwrap().parse().unwrap()
+}
+
+fn dir_texts(v: &[num_bigint::BigInt]) -> Vec<String> {
+    v.iter().map(|c| c.to_string()).collect()
+}
+
+fn dir_want(c: &Value, k: &str) -> Vec<String> {
+    c[k].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect()
+}
+
+fn dir_bits(v: &Value) -> Option<f64> {
+    v.as_str().map(|h| f64::from_bits(u64::from_str_radix(h, 16).unwrap()))
+}
+
+/// Every case of a section: the stated answer, or a refusal with nothing in its place.
+fn dir_check<T: PartialEq + std::fmt::Debug>(
+    cases: &Value,
+    run: impl Fn(&Value) -> Result<T, GobboError>,
+    expected: impl Fn(&Value) -> T,
+) {
+    let cases = cases.as_array().unwrap();
+    assert!(!cases.is_empty());
+    for c in cases {
+        if c["refused"].as_bool() == Some(true) {
+            assert!(run(c).is_err(), "{c}");
+        } else {
+            assert_eq!(run(c).unwrap(), expected(c), "{c}");
+        }
+    }
+}
+
+#[test]
+fn direction_vectors() {
+    let p = pack("direction-vectors.json");
+    assert_eq!(DIRECTION_ONE.to_string(), s(&p, "one"));
+    assert_eq!(DIRECTION_DEGREE.to_string(), s(&p, "degree"));
+    assert_eq!(MAX_POINT_PM.to_string(), s(&p, "maxPointPm"));
+    assert_eq!(MAX_LENGTH_PM.to_string(), s(&p, "maxLengthPm"));
+    let kind = |c: &Value| c["kind"].as_str().unwrap().to_string();
+
+    dir_check(
+        &p["voxelPoints"],
+        |c| point_of_voxel(&dir_big(c, "pathInt"), c["depth"].as_i64().unwrap()).map(|v| dir_texts(&v)),
+        |c| dir_want(c, "point"),
+    );
+    dir_check(
+        &p["positionPoints"],
+        |c| point_of_position(dir_bits(&c["lat"]).unwrap(), dir_bits(&c["lon"]).unwrap(), dir_bits(&c["alt"])).map(|v| dir_texts(&v)),
+        |c| dir_want(c, "point"),
+    );
+    dir_check(&p["k"], |c| ellipsoid_k(&dir_big3(&c["point"])).map(|k| k.to_string()), |c| s(c, "k"));
+    dir_check(
+        &p["frames"],
+        |c| direction_frame(&dir_big3(&c["point"]), &kind(c)).map(|f| (dir_texts(&f.north), dir_texts(&f.east), dir_texts(&f.down))),
+        |c| (dir_want(c, "north"), dir_want(c, "east"), dir_want(c, "down")),
+    );
+    dir_check(
+        &p["toNed"],
+        |c| to_ned(&dir_big3(&c["point"]), &dir_big3(&c["delta"]), &kind(c)).map(|v| dir_texts(&v)),
+        |c| dir_want(c, "ned"),
+    );
+    dir_check(
+        &p["fromNed"],
+        |c| from_ned(&dir_big3(&c["point"]), &dir_big3(&c["ned"]), &kind(c)).map(|v| dir_texts(&v)),
+        |c| dir_want(c, "delta"),
+    );
+    dir_check(
+        &p["azimuthTilt"],
+        |c| azimuth_tilt(&dir_big3(&c["delta"])).map(|v| dir_texts(&v)),
+        |c| vec![s(c, "azimuth"), s(c, "tilt"), s(c, "distance")],
+    );
+    dir_check(
+        &p["fromAzimuthTilt"],
+        |c| from_azimuth_tilt(&dir_big(c, "azimuth"), &dir_big(c, "tilt"), &dir_big(c, "distance")).map(|v| dir_texts(&v)),
+        |c| dir_want(c, "delta"),
+    );
+    dir_check(
+        &p["headingPitch"],
+        |c| heading_pitch(&dir_big3(&c["ned"])).map(|v| dir_texts(&v)),
+        |c| vec![s(c, "heading"), s(c, "pitch"), s(c, "distance")],
+    );
+    dir_check(
+        &p["fromHeadingPitch"],
+        |c| from_heading_pitch(&dir_big(c, "heading"), &dir_big(c, "pitch"), &dir_big(c, "distance")).map(|v| dir_texts(&v)),
+        |c| dir_want(c, "ned"),
+    );
+    dir_check(
+        &p["headingToGobbo"],
+        |c| {
+            heading_to_gobbo(&dir_big3(&c["point"]), &dir_big(c, "heading"), &dir_big(c, "pitch"), &kind(c))
+                .map(|(a, t)| vec![a.to_string(), t.to_string()])
+        },
+        |c| vec![s(c, "azimuth"), s(c, "tilt")],
+    );
+    dir_check(
+        &p["gobboToHeading"],
+        |c| {
+            gobbo_to_heading(&dir_big3(&c["point"]), &dir_big(c, "azimuth"), &dir_big(c, "tilt"), &kind(c))
+                .map(|(h, q)| vec![h.to_string(), q.to_string()])
+        },
+        |c| vec![s(c, "heading"), s(c, "pitch")],
+    );
+}

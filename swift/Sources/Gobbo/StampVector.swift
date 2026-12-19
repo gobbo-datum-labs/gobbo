@@ -162,9 +162,14 @@ public enum StampVector {
         return out
     }
 
-    static func hashText(_ vec: inout [Double], field: String, start: Int, length: Int, text: String?) throws {
+    static func hashText(
+        _ vec: inout [Double], field: String, start: Int, length: Int, text: String?, asWritten: Bool = false
+    ) throws {
         guard let text = text, !text.isEmpty else { return }
-        let data = Array(try Gobbo.normalizeField(field, text).utf8)
+        // `asWritten` is the size line (spec/STAMP_LINE_4.md): the letters are
+        // hashed exactly as written. Every earlier line normalises them first.
+        let written = try asWritten ? text : Gobbo.normalizeField(field, text)
+        let data = Array(written.utf8)
         let prefix = Array("\(version)|\(field)|".utf8)
         var features: [[UInt8]] = [[61] + data]
         for t in tokens(data) { features.append([126] + t) }
@@ -177,7 +182,10 @@ public enum StampVector {
     }
 
     /// The STAMP vector (`stampvec:1`) from the members of a STAMP record.
-    public static func build(_ i: StampVectorInput) throws -> [Double] {
+    public static func build(_ i: StampVectorInput) throws -> [Double] { try build(i, asWritten: false) }
+
+    /// `asWritten` is used only by the size line (`stampvec:2`).
+    static func build(_ i: StampVectorInput, asWritten: Bool) throws -> [Double] {
         guard i.depth >= 0, i.depth <= 60 else {
             throw GobboError("depth must be an integer 0 to 60, got \(i.depth)")
         }
@@ -231,7 +239,9 @@ public enum StampVector {
         let pointText = (i.pointValue ?? "").isEmpty ? i.point : i.pointValue
         let texts: [String?] = [i.assignment, i.metric, pointText, i.pointUnit, i.source]
         for (k, block) in textBlocks.enumerated() {
-            try hashText(&vec, field: block.field, start: block.start, length: block.length, text: texts[k])
+            try hashText(
+                &vec, field: block.field, start: block.start, length: block.length, text: texts[k],
+                asWritten: asWritten)
         }
         return vec
     }

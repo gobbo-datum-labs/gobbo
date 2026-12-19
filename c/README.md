@@ -38,6 +38,26 @@ double place[3];   /* latitude, longitude in degrees, altitude in metres */
 gobbo_voxel_center_lla("48752105195416256316", 22, place);
 ```
 
+Directions by whole numbers
+([`spec/DIRECTIONS.md`](../spec/DIRECTIONS.md)). Whole numbers go in and
+come out as decimal text; an answer of several numbers is joined by `|`, and
+`NULL` means the input was refused:
+
+```c
+char *p = gobbo_point_of_position(-33.9461, 151.1772, NULL);   /* x|y|z in picometres */
+/* x, y and z are the three numbers of p, as text. True heading 045 and
+   pitch 10 up, in picodegrees, at that point: */
+char *g = gobbo_heading_to_gobbo(x, y, z, "45000000000000", "10000000000000", "drone");
+/* Gobbo Azimuth|Gobbo Tilt in picodegrees */
+gobbo_string_free(p);
+gobbo_string_free(g);
+```
+
+The frame name is `"gobbo"` (G-Line, H-Plane, N-Line) or `"drone"` (true
+north, straight down through the ellipsoid). Also `gobbo_direction_frame`,
+`gobbo_to_ned`, `gobbo_from_ned`, `gobbo_azimuth_tilt`,
+`gobbo_heading_pitch` and their ways back.
+
 **ESP32 and other small boards:** the same header over a build with no
 operating system underneath, see [`../embedded`](../embedded).
 

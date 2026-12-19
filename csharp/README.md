@@ -52,6 +52,14 @@ EStampScore score = Gobbo.ScoreEStamp(estamp, observed);                 // an E
 Also here: the GHN frame, Gobbo Azimuth and Tilt (`EcefOffsetToTwoTd`) and the
 Gobbo Voxels along a segment (`TraverseVoxelsBetweenEcef`).
 
+Directions by whole numbers: the frame of a place (`Directions.Frame`), North, East,
+Down of a displacement (`Directions.ToNed`, `Directions.FromNed`) and a true heading and pitch
+as Gobbo Azimuth and Gobbo Tilt (`Directions.HeadingToGobbo`, `Directions.GobboToHeading`), in the Gobbo frame
+(`"gobbo"`, the G-Line, H-Plane and N-Line) or the drone frame (`"drone"`,
+true north and straight down through the ellipsoid). Whole picometres and
+picodegrees, the same answer in every language
+([`spec/DIRECTIONS.md`](../spec/DIRECTIONS.md)).
+
 ## The same answer everywhere
 
 Numbers are written and read by the SDK's own exact code, never by the
