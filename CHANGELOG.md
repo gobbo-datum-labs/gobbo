@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-19
+
+### Added — find similar STAMPs
+
+- STAMP server for AI: the new tool `find_similar_stamps` returns the public
+  STAMPs around a place that are most like a fact you describe, ranked by
+  the STAMP vector (`stampvec:1`). `get_stamps` returns each STAMP's vector
+  with `include_vector`. Both work the vector out from the STAMP at the time
+  of asking; nothing is stored and no model is used.
+
 ## [3.2.0] - 2026-12-18
 
 ### Added — one identical vector per STAMP

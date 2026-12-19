@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gobbo"
-version = "3.2.0"
+version = "3.3.0"
 description = "Gobbo 9D Voxel Datum and STAMP Technology — universal positioning (octree paths), pairwise STAMP / E-STAMP helpers, and optional HTTP client for the Gobbo STAMP API. Copyright Gobbo Datum Labs; inventor: Adam Gobbo."
 readme = "README.md"
 requires-python = ">=3.8"

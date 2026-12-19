@@ -231,6 +231,129 @@ class AssistantToolTests(unittest.TestCase):
                     middle = (max(values) + min(values)) / 2
                     self.assertLessEqual(abs(place[axis] - middle), edge / 2 + 0.01)
 
+    def _public_rows(self, own):
+        base = {"pathOct": own, "depth": 18, "timeMs": T, "time": "2026-12-18T03:00:00.000Z",
+                "factKind": "raw_measurement", "source": "NOAA AWC", "createdAtMs": T + 5000}
+        return [
+            {**base, "stampId": "aa", "assignment": "awc_metar:metar:PGUM", "metric": "temperature_2m_c",
+             "point": 29.4, "pointUnit": "C"},
+            {**base, "stampId": "bb", "assignment": "awc_metar:metar:PGUM", "metric": "dew_point_2m_c",
+             "point": 24.0, "pointUnit": "C"},
+            {**base, "stampId": "cc", "assignment": "awc_metar:metar:PGUM", "metric": "wind_speed_10m_kt",
+             "point": 12, "pointUnit": "kt", "pointError": 1.5},
+            {**base, "stampId": None, "pathOct": own[:16], "depth": 16, "timeMs": T - 3600000,
+             "assignment": "model:surface_gfs", "metric": "temperature_2m_c", "point": 27.0, "pointUnit": "C",
+             "factKind": "derived_measurement", "source": "NOAA NCEP"},
+            {**base, "stampId": "dd", "assignment": "noaa_coops:water_level_tides:1630000:predictions",
+             "metric": "tide_prediction_m", "point": "L", "pointNumber": 0.334, "pointValue": "L",
+             "pointUnit": "m", "source": "NOAA CO-OPS"},
+            # No createdAtMs: an older host. It has no vector and is not ranked.
+            {"stampId": "ee", "pathOct": own, "depth": 18, "timeMs": T, "assignment": "awc_metar:metar:PGUM",
+             "metric": "temperature_2m_c", "point": 1.0, "pointUnit": "C", "factKind": "raw_measurement",
+             "source": "NOAA AWC"},
+        ]
+
+    def test_public_stamp_vector_is_the_vector_of_the_served_record(self):
+        from gobbo.core.stamp_vector import build_stamp_vector, compare_stamp_vectors
+
+        own = mcp_server.locate(13.4776, 144.7298, 25.0, depth=18)["pathOct"]
+        rows = self._public_rows(own)
+        wind = mcp_server.public_stamp_vector(rows[2])
+        self.assertEqual(wind, build_stamp_vector(
+            path_int=int(own, 8), depth=18, temporal=str(T), assignment="awc_metar:metar:PGUM",
+            metric="wind_speed_10m_kt", point="12", source="NOAA AWC", created_at_ms=T + 5000,
+            fact_kind="raw_measurement", point_unit="kt", point_error=1.5,
+        ))
+        self.assertEqual(len(wind), 512)
+        self.assertEqual(wind[16:22], [0.0] * 6)  # the public read gives no latitude or longitude
+        self.assertEqual(wind, mcp_server.public_stamp_vector(dict(rows[2])))
+        # The number of the Point is kept beside its text.
+        tide = mcp_server.public_stamp_vector(rows[4])
+        self.assertEqual(tide[10:12], [1.0, 0.334])
+        self.assertAlmostEqual(compare_stamp_vectors(tide, tide)["point_similarity"], 1.0)
+        self.assertIsNone(mcp_server.public_stamp_vector(rows[5]))
+
+    def test_get_stamps_can_carry_each_vector(self):
+        from unittest import mock
+
+        from gobbo.http_client import GobboClient
+
+        place = (13.4776, 144.7298, 25.0)
+        own = mcp_server.locate(*place, depth=18)["pathOct"]
+        answer = {"ok": True, "stamps": self._public_rows(own)}
+        with mock.patch.object(GobboClient, "get_public_stamps", return_value=answer) as read, \
+                mock.patch.object(mcp_server, "_now_ms", return_value=T + 60000):
+            out = mcp_server.get_stamps(*place, include_vector=True, limit=200)
+            plain = mcp_server.get_stamps(*place)
+        self.assertEqual(read.call_args_list[0].kwargs["limit"], 20)
+        self.assertEqual(out["vectorVersion"], "stampvec:1")
+        self.assertEqual([len(s.get("vector", [])) for s in out["stamps"]], [512, 512, 512, 512, 512, 0])
+        self.assertEqual(out["stamps"][0]["vector"], mcp_server.public_stamp_vector(answer["stamps"][0]))
+        self.assertNotIn("vectorVersion", plain)
+        self.assertTrue(all("vector" not in s for s in plain["stamps"]))
+
+    def test_find_similar_stamps_ranks_by_the_stamp_vector(self):
+        from unittest import mock
+
+        from gobbo.http_client import GobboClient
+
+        place = (13.4776, 144.7298, 25.0)
+        own = mcp_server.locate(*place, depth=18)["pathOct"]
+        answer = {"ok": True, "t0": "a", "t1": "b", "stamps": self._public_rows(own)}
+
+        def find(**kwargs):
+            with mock.patch.object(GobboClient, "get_public_stamps", return_value=answer) as read, \
+                    mock.patch.object(mcp_server, "_now_ms", return_value=T + 60000):
+                out = mcp_server.find_similar_stamps(*place[:2], alt_m=place[2], **kwargs)
+            return out, read
+
+        out, read = find(metric="temperature", value=28, unit="C", time="2026-12-18T03:00:00Z")
+        self.assertEqual(len(read.call_args.args[0]), 8)
+        self.assertEqual(read.call_args.kwargs["limit"], 200)
+        self.assertIsNone(read.call_args.kwargs["metric"])
+        self.assertEqual(out["compared"], 6)
+        # Both temperatures first (the one nearer in value leads), then the STAMPs that share only the unit.
+        self.assertEqual([s["metric"] for s in out["stamps"]],
+                         ["temperature_2m_c", "temperature_2m_c", "dew_point_2m_c"])
+        first, second, third = out["stamps"]
+        self.assertEqual(first["assignment"], "model:surface_gfs")
+        self.assertEqual(first["similarity"]["valueDifference"], -1.0)
+        self.assertEqual(first["similarity"]["timeDifferenceS"], -3600.0)
+        self.assertAlmostEqual(second["similarity"]["valueDifference"], 1.4)
+        self.assertEqual(second["similarity"]["distanceM"], 0.0)
+        self.assertEqual(first["similarity"]["score"], second["similarity"]["score"])
+        self.assertGreater(second["similarity"]["score"], third["similarity"]["score"])
+        self.assertEqual(third["similarity"]["metric"], 0.0)
+        self.assertEqual(third["similarity"]["unit"], 1.0)
+        self.assertIn("sentence", first)
+        self.assertNotIn("vector", first)
+        self.assertIn("stampvec:1", out["method"])
+        self.assertEqual(out["like"]["value"], 28.0)
+
+        # The same question gives the same answer.
+        again, _ = find(metric="temperature", value=28, unit="C", time="2026-12-18T03:00:00Z")
+        self.assertEqual(out, again)
+
+        # A part that is not given is not counted; the exact metric scores 1.
+        exact, _ = find(metric="wind_speed_10m_kt")
+        self.assertEqual(exact["stamps"][0]["metric"], "wind_speed_10m_kt")
+        self.assertEqual(exact["stamps"][0]["similarity"]["score"], 1.0)
+        self.assertNotIn("unit", exact["stamps"][0]["similarity"])
+        self.assertNotIn("valueDifference", exact["stamps"][0]["similarity"])
+
+        # A text value is matched as text; the subject and the source count when given.
+        text, _ = find(metric="tide", value="L", source="NOAA CO-OPS", limit=1)
+        self.assertEqual([s["stampId"] for s in text["stamps"]], ["dd"])
+        self.assertEqual(text["stamps"][0]["similarity"]["value"], 1.0)
+        self.assertEqual(text["stamps"][0]["similarity"]["source"], 1.0)
+
+        nothing, _ = find(metric="breeze")
+        self.assertEqual(nothing["stamps"], [])
+        with self.assertRaises(ValueError):
+            find(metric="  ")
+        with self.assertRaises(ValueError):
+            find(metric="temperature", depth=12)
+
     def test_get_stamps_reads_the_public_collection(self):
         from unittest import mock
 
@@ -386,7 +509,7 @@ class AssistantToolTests(unittest.TestCase):
             card = http.get("/")
             self.assertEqual(card.status_code, 200)
             self.assertEqual(card.json()["endpoint"], "/mcp")
-            self.assertEqual(len(card.json()["tools"]), 7)
+            self.assertEqual(len(card.json()["tools"]), 8)
             # No session is kept, so there is no event stream to hold open.
             stream = http.get("/mcp", headers={"Accept": "text/event-stream"})
             self.assertEqual(stream.status_code, 405)
@@ -409,7 +532,22 @@ class AssistantToolTests(unittest.TestCase):
             self.assertFalse(result.get("isError", False))
             self.assertEqual(json.loads(result["content"][0]["text"])["depth"], 22)
             listed = http.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
-            self.assertEqual(len(listed.json()["result"]["tools"]), 7)
+            self.assertEqual(len(listed.json()["result"]["tools"]), 8)
+            # The value of a fact may be a number or text.
+            from unittest import mock
+
+            from gobbo.http_client import GobboClient
+
+            own = mcp_server.locate(13.4776, 144.7298, 25.0, depth=18)["pathOct"]
+            with mock.patch.object(GobboClient, "get_public_stamps", return_value={"stamps": self._public_rows(own)}):
+                for value in (28, "28", 28.5):
+                    found = http.post("/mcp", headers=headers, json={
+                        "jsonrpc": "2.0", "id": 5, "method": "tools/call",
+                        "params": {"name": "find_similar_stamps", "arguments": {
+                            "lat": 13.4776, "lon": 144.7298, "alt_m": 25, "metric": "temperature", "value": value}},
+                    }).json()["result"]
+                    self.assertFalse(found.get("isError", False), found)
+                    self.assertEqual(json.loads(found["content"][0]["text"])["stamps"][0]["metric"], "temperature_2m_c")
             # A call the tool cannot use is refused with the reason, so the assistant can correct it.
             refused = http.post("/mcp", headers=headers, json={
                 "jsonrpc": "2.0", "id": 4, "method": "tools/call",
@@ -460,7 +598,7 @@ class AssistantToolTests(unittest.TestCase):
         self.assertEqual(
             names,
             ["locate", "voxel_info", "make_stamp", "score_forecast", "vector_between",
-             "convert_to_stamps", "get_stamps"],
+             "convert_to_stamps", "get_stamps", "find_similar_stamps"],
         )
 
 

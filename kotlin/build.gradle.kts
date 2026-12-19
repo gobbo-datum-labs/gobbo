@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.gobbodatumlabs"
-version = "3.2.0"
+version = "3.3.0"
 
 repositories {
     mavenCentral()
@@ -43,7 +43,7 @@ tasks.test {
 }
 
 // Maven Central: com.gobbodatumlabs:gobbo. The upload is signed and staged by
-// .github/workflows/maven-publish.yml; see docs/RELEASING.md.
+// the release workflow.
 mavenPublishing {
     publishToMavenCentral()
     if (providers.gradleProperty("signingInMemoryKey").isPresent) {

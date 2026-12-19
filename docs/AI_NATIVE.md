@@ -53,10 +53,11 @@ connects to a server as an assistant would.
 | `score_forecast` | An E-STAMP scored against the STAMP that arrived |
 | `vector_between` | Distance, Gobbo Azimuth and Gobbo Tilt between two places |
 | `convert_to_stamps` | GeoJSON, CSV, ADS-B, GPX, KML or METAR text turned into STAMPs |
-| `get_stamps` | Public STAMPs recorded around a place: live NOAA, NWS and FAA weather, each as a STAMP sentence. `forecast=true` returns E-STAMPs |
+| `get_stamps` | Public STAMPs recorded around a place: live NOAA, NWS and FAA weather, each as a STAMP sentence. `forecast=true` returns E-STAMPs. `include_vector=true` adds each STAMP's vector |
+| `find_similar_stamps` | The public STAMPs around a place that are most like a fact you describe, ranked by the STAMP vector |
 
-Every tool is read-only. Only `get_stamps` uses the network; it reads the
-public STAMP collection at `GOBBO_API_URL` (default
+Every tool is read-only. Only `get_stamps` and `find_similar_stamps` use the
+network; they read the public STAMP collection at `GOBBO_API_URL` (default
 `https://gobbodatumlabs.com`), with `GOBBO_API_KEY` if the host needs one.
 
 ### What `get_stamps` returns
@@ -88,6 +89,40 @@ At 344444406374242033@18 at 2026-12-18T05:00:00.000Z, model:surface_gfs' tempera
   place of a STAMP is its Gobbo Voxel; no other coordinates are returned.
 - A call the server cannot use (a depth outside 18 to 26, a window that is
   too long) is refused with the reason, so the assistant can correct it.
+
+### What `find_similar_stamps` returns
+
+Describe a fact from any dataset (where, what was measured, and optionally
+its value, unit, subject, source and time). The tool reads the public STAMPs
+around the place exactly as `get_stamps` does, works out the
+[STAMP vector](../spec/STAMP_VECTOR.md) of each at the time of asking, reads
+it part by part beside the vector of your fact, and returns the closest
+first:
+
+```
+find_similar_stamps(lat=13.4776, lon=144.7298, metric="temperature", value=28, unit="C")
+
+score 0.67  At …@18 at 2026-12-18T03:00:00.000Z, awc_metar:metar:PGUM's temperature_2m_c of 29.4 C, per NOAA AWC.
+            valueDifference 1.4, timeDifferenceS -1200, distanceM 0
+```
+
+- `score` is 0 to 1: how much of the wording of your metric, unit, text
+  value, subject and source the STAMP also carries. The metric counts most,
+  and a part you leave out is not counted. Equal scores come nearest in value
+  first, then nearest in time.
+- Place, time and value are read from the numbers of the two vectors.
+  Wording is counted by the vector's own word rule before hashing, because
+  two different words can land on the same number of a text block.
+- Nothing is stored and no AI model is used: the vector of a STAMP is worked
+  out from the STAMP each time. The same question over the same STAMPs always
+  gives the same ranking, on any copy of the server.
+- The vector is that of the STAMP as the public read serves it. The public
+  read gives no latitude or longitude, so those places of the vector are
+  zero and the Gobbo Voxel is the place.
+- It matches shared words, not meanings: `wind_speed` finds
+  `wind_speed_10m_kt` and `wind_gust_kt`, but not `breeze`.
+- One call compares up to 200 STAMPs: those around one place in one time
+  window. It does not search the whole collection at once.
 
 ## 2. Converters
 

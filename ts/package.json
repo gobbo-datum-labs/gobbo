@@ -1,6 +1,6 @@
 {
   "name": "@gobbodatumlabs/gobbo",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Gobbo 9D Voxel Datum and Gobbo STAMP for TypeScript and JavaScript: exact voxel addresses, STAMP ids and sentences, E-STAMP scoring.",
   "author": "Gobbo Datum Labs <support@gobbodatumlabs.com>",
   "contributors": [

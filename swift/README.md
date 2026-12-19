@@ -14,7 +14,7 @@ In Xcode: File, Add Package Dependencies, paste the address. In a
 `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/gobbo-datum-labs/gobbo", from: "3.2.0")
+.package(url: "https://github.com/gobbo-datum-labs/gobbo", from: "3.3.0")
 ```
 
 ```swift

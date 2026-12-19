@@ -6,11 +6,12 @@
 Lets any assistant that speaks MCP use the Gobbo 9D Voxel Datum and STAMP:
 find the Gobbo Voxel for a place, write a STAMP and its sentence, score a
 forecast against what happened, measure between two places, turn GeoJSON,
-CSV or ADS-B into STAMPs, and read public STAMPs recorded around a place.
+CSV or ADS-B into STAMPs, read public STAMPs recorded around a place, and
+find the public STAMPs most like a fact from any dataset.
 
-Every tool is read-only: nothing is stored or sent, except ``get_stamps``,
-which reads from the API named by ``GOBBO_API_URL`` (default: the Gobbo STAMP
-API run by Gobbo Datum Labs).
+Every tool is read-only: nothing is stored or sent, except ``get_stamps``
+and ``find_similar_stamps``, which read from the API named by
+``GOBBO_API_URL`` (default: the Gobbo STAMP API run by Gobbo Datum Labs).
 
 Use the hosted server (nothing to install): ``https://gobbo-stamp-mcp.vercel.app/mcp``
 
@@ -33,7 +34,7 @@ import os
 import sys
 import time
 from dataclasses import asdict
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from gobbo.contribute import voxel_edge_m
 from gobbo.convert import (
@@ -64,6 +65,14 @@ from gobbo.core.gobbo_exact import (
 from gobbo.core.pairwise_stamp import gobbo_azimuth_tilt_distance_m
 from gobbo.core.stamp_canonical import js_number_string
 from gobbo.core.stamp_sentence import TENSE_FUTURE, TENSE_PRESENT, build_stamp_sentence
+from gobbo.core.stamp_canonical import normalize_string_field_v2
+from gobbo.core.stamp_vector import _tokens as _vector_tokens
+from gobbo.core.stamp_vector import (
+    STAMP_VECTOR_VERSION,
+    StampVectorError,
+    build_stamp_vector,
+    compare_stamp_vectors,
+)
 from gobbo.core.voxel_traverse import path_int_from_grid_cell
 
 DEFAULT_DEPTH = 30
@@ -73,6 +82,15 @@ MAX_ITEMS = 200
 SEARCH_DEPTH_DEFAULT = 18
 SEARCH_DEPTH_MIN = 18
 SEARCH_DEPTH_MAX = 26
+
+#: Most STAMPs ``get_stamps`` returns when each carries its 512-number vector.
+MAX_ITEMS_WITH_VECTOR = 20
+
+#: How much each text part of a STAMP counts when ``find_similar_stamps`` ranks.
+SIMILARITY_WEIGHTS = {"metric": 4.0, "unit": 2.0, "value": 2.0, "assignment": 2.0, "source": 1.0}
+
+#: The STAMP record member behind each part.
+_RECORD_FIELD = {"metric": "metric", "unit": "pointUnit", "value": "point", "assignment": "assignment", "source": "source"}
 
 #: Longest ``get_stamps`` waits for the STAMP collection to answer.
 READ_TIMEOUT_S = 12.0
@@ -398,6 +416,88 @@ def _public_stamp(row: Dict[str, Any], now_ms: int) -> Dict[str, Any]:
     return {k: v for k, v in out.items() if v is not None}
 
 
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def public_stamp_vector(row: Dict[str, Any]) -> Optional[List[float]]:
+    """The STAMP vector (``stampvec:1``) of one STAMP from the public read.
+
+    It is worked out here, from the record as the public read serves it, each
+    time it is asked for; it is not stored anywhere. The public read never
+    gives the producer's latitude, longitude or altitude, so those places of
+    the vector are zero: the Gobbo Voxel is the place. Anyone who holds the
+    same served record gets the same 512 numbers. ``None`` when the record
+    lacks a member the vector needs (``createdAtMs`` or ``factKind``).
+    """
+    created = row.get("createdAtMs")
+    if not _is_number(created) or not row.get("factKind"):
+        return None
+    point = row.get("point")
+    number = row.get("pointNumber") if _is_number(row.get("pointNumber")) else point if _is_number(point) else None
+    try:
+        return build_stamp_vector(
+            path_int=int(str(row["pathOct"]), 8),
+            depth=int(row["depth"]),
+            temporal=str(int(row["timeMs"])),
+            assignment=str(row.get("assignment") or ""),
+            metric=str(row.get("metric") or ""),
+            point=js_number_string(float(number)) if number is not None else str(point if point is not None else ""),
+            source=str(row.get("source") or ""),
+            created_at_ms=int(created),
+            fact_kind=str(row["factKind"]),
+            point_value=row.get("pointValue") or None,
+            point_unit=row.get("pointUnit") or None,
+            point_error=row.get("pointError") if _is_number(row.get("pointError")) else None,
+            position_error_m=row.get("positionErrorM") if _is_number(row.get("positionErrorM")) else None,
+        )
+    except (StampVectorError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _read_public(
+    block: List[int],
+    depth: int,
+    *,
+    forecast: bool,
+    start_time: Optional[str],
+    end_time: Optional[str],
+    metric: Optional[str],
+    series: bool,
+    limit: int,
+) -> Dict[str, Any]:
+    """One read of the public STAMP collection for a block of Gobbo Voxels."""
+    from gobbo.http_client import DEFAULT_BASE_URL, GobboClient
+
+    client = GobboClient(
+        base_url=os.environ.get("GOBBO_API_URL") or DEFAULT_BASE_URL,
+        api_key=os.environ.get("GOBBO_API_KEY"),
+        connect_timeout=5.0,
+        read_timeout=READ_TIMEOUT_S,
+    )
+    try:
+        return client.get_public_stamps(
+            [path_int_to_path_oct(p, depth) for p in block],
+            kind="forecast" if forecast else "observed",
+            t0_ms=time_to_ms(start_time) if start_time else None,
+            t1_ms=time_to_ms(end_time) if end_time else None,
+            metric=metric,
+            series=bool(series),
+            limit=limit,
+        )
+    except Exception as exc:
+        raise StampReadError(_read_failure(exc)) from exc
+    finally:
+        client.close()
+
+
+def _search_depth(depth: int) -> int:
+    depth = int(depth)
+    if not SEARCH_DEPTH_MIN <= depth <= SEARCH_DEPTH_MAX:
+        raise ValueError(f"depth must be {SEARCH_DEPTH_MIN} to {SEARCH_DEPTH_MAX}")
+    return depth
+
+
 def get_stamps(
     lat: float,
     lon: float,
@@ -409,6 +509,7 @@ def get_stamps(
     forecast: bool = False,
     series: bool = False,
     limit: int = 50,
+    include_vector: bool = False,
 ) -> Dict[str, Any]:
     """Read public STAMPs recorded around a place: live weather as STAMP sentences.
 
@@ -433,35 +534,28 @@ def get_stamps(
     A STAMP about a time still to come is told in the future tense, as an
     E-STAMP. In a ``live`` answer each airport report is at its own Gobbo
     Voxel, nearest airport first.
-    """
-    from gobbo.http_client import DEFAULT_BASE_URL, GobboClient
 
-    depth = int(depth)
-    if not SEARCH_DEPTH_MIN <= depth <= SEARCH_DEPTH_MAX:
-        raise ValueError(f"depth must be {SEARCH_DEPTH_MIN} to {SEARCH_DEPTH_MAX}")
+    ``include_vector=True`` adds each STAMP's vector (``stampvec:1``): 512
+    numbers that are the same for the same STAMP data on every system. It is
+    worked out from the STAMP when asked for, and at most 20 STAMPs are
+    returned with it. To rank STAMPs by likeness use ``find_similar_stamps``.
+    """
+    depth = _search_depth(depth)
     block = voxel_block(lat, lon, alt_m, depth)
-    client = GobboClient(
-        base_url=os.environ.get("GOBBO_API_URL") or DEFAULT_BASE_URL,
-        api_key=os.environ.get("GOBBO_API_KEY"),
-        connect_timeout=5.0,
-        read_timeout=READ_TIMEOUT_S,
+    most = MAX_ITEMS_WITH_VECTOR if include_vector else MAX_ITEMS
+    result = _read_public(
+        block, depth, forecast=forecast, start_time=start_time, end_time=end_time,
+        metric=metric, series=series, limit=max(1, min(int(limit), most)),
     )
-    try:
-        result = client.get_public_stamps(
-            [path_int_to_path_oct(p, depth) for p in block],
-            kind="forecast" if forecast else "observed",
-            t0_ms=time_to_ms(start_time) if start_time else None,
-            t1_ms=time_to_ms(end_time) if end_time else None,
-            metric=metric,
-            series=bool(series),
-            limit=max(1, min(int(limit), MAX_ITEMS)),
-        )
-    except Exception as exc:
-        raise StampReadError(_read_failure(exc)) from exc
-    finally:
-        client.close()
     now_ms = _now_ms()
-    stamps = [_public_stamp(row, now_ms) for row in result.get("stamps", [])]
+    stamps = []
+    for row in result.get("stamps", []):
+        stamp = _public_stamp(row, now_ms)
+        if include_vector:
+            vector = public_stamp_vector(row)
+            if vector is not None:
+                stamp["vector"] = vector
+        stamps.append(stamp)
     live = {"live": True, "note": result.get("note")} if result.get("live") is True else {}
     return {
         "place": _voxel(block[0], depth),
@@ -476,8 +570,181 @@ def get_stamps(
         "count": len(stamps),
         "stamps": stamps,
         **{k: v for k, v in live.items() if v is not None},
+        **({"vectorVersion": STAMP_VECTOR_VERSION} if include_vector else {}),
         "attribution": result.get("attribution") or ATTRIBUTION,
     }
+
+
+def find_similar_stamps(
+    lat: float,
+    lon: float,
+    metric: str,
+    value: Optional[Union[float, str]] = None,
+    unit: Optional[str] = None,
+    assignment: Optional[str] = None,
+    source: Optional[str] = None,
+    time: Optional[str] = None,
+    alt_m: float = 0.0,
+    depth: int = SEARCH_DEPTH_DEFAULT,
+    forecast: bool = False,
+    start_time: Optional[str] = None,
+    end_time: Optional[str] = None,
+    series: bool = False,
+    limit: int = 10,
+) -> Dict[str, Any]:
+    """Find the public STAMPs around a place that are most like a STAMP you describe.
+
+    Describe a fact the way ``make_stamp`` does: where (``lat``, ``lon``,
+    ``alt_m``), what was measured (``metric``, for example ``temperature`` or
+    ``wind_speed_10m_kt``), and optionally its ``value``, ``unit``, subject
+    (``assignment``), ``source`` and ``time`` (default now). The fact can come
+    from any dataset; it is not stored.
+
+    The public STAMPs around the place are read exactly as ``get_stamps``
+    reads them (same ``depth``, ``forecast``, ``start_time``, ``end_time`` and
+    ``series``; up to 200). Each one's STAMP vector (``stampvec:1``) is worked
+    out at the time of asking and read beside the vector of your fact, part
+    by part: place, time and value from the vector's numbers, and wording by
+    the vector's own word rule. Nothing is stored and no AI model is used, so
+    the same question over the same STAMPs always gives the same ranking.
+
+    ``score`` is 0 to 1: how much of the wording of your metric, unit, text
+    value, subject and source a STAMP also carries (the metric counts most; a
+    part you leave out is not counted; 1 means every part is the same text). STAMPs with equal scores come nearest in
+    value first, then nearest in time. Each result also says how far away it
+    is (``distanceM``), how far apart in time (``timeDifferenceS``, positive
+    when the STAMP is later) and the difference in value
+    (``valueDifference``, the STAMP minus yours).
+
+    It matches shared words, not meanings: ``wind_speed`` finds
+    ``wind_speed_10m_kt`` and ``wind_gust_kt``, but not ``breeze``.
+    """
+    if not str(metric or "").strip():
+        raise ValueError("metric is required: what was measured, for example 'temperature'")
+    depth = _search_depth(depth)
+    block = voxel_block(lat, lon, alt_m, depth)
+    now_ms = _now_ms()
+    time_ms = time_to_ms(time) if time else now_ms
+    given = {
+        "metric": str(metric).strip(),
+        "unit": (unit or "").strip(),
+        "assignment": (assignment or "").strip(),
+        "source": (source or "").strip(),
+    }
+    point = "" if value is None else str(value).strip()
+    reference = _number_or_text(point) if point else None
+    try:
+        mine = build_stamp_vector(
+            path_int=block[0], depth=depth, temporal=str(time_ms), assignment=given["assignment"],
+            metric=given["metric"], point=js_number_string(reference) if _is_number(reference) else point,
+            source=given["source"], created_at_ms=time_ms,
+            fact_kind="estimate" if forecast else "raw_measurement", point_unit=given["unit"] or None,
+        )
+    except StampVectorError as exc:
+        raise ValueError(str(exc)) from exc
+    if point and not _is_number(reference):
+        given["value"] = point
+    weights = {part: SIMILARITY_WEIGHTS[part] for part, text in given.items() if text}
+    wording = {part: _wording(_RECORD_FIELD[part], given[part]) for part in weights}
+
+    result = _read_public(
+        block, depth, forecast=forecast, start_time=start_time, end_time=end_time,
+        metric=None, series=series, limit=MAX_ITEMS,
+    )
+    rows = result.get("stamps", [])
+    ranked = []
+    for row in rows:
+        vector = public_stamp_vector(row)
+        if vector is None:
+            continue
+        compared = compare_stamp_vectors(mine, vector)
+        theirs = {
+            "metric": row.get("metric"), "unit": row.get("pointUnit"), "assignment": row.get("assignment"),
+            "source": row.get("source"), "value": row.get("pointValue") or (None if _is_number(row.get("point")) else row.get("point")),
+        }
+        parts = {
+            part: _shared_wording(wording[part], _wording(_RECORD_FIELD[part], None if theirs[part] is None else str(theirs[part])))
+            for part in weights
+        }
+        score = sum(weights[part] * parts[part] for part in weights) / sum(weights.values())
+        if score <= 0:
+            continue
+        difference = compared["delta_point"] if _is_number(reference) else None
+        ranked.append((
+            (-score, abs(difference) if difference is not None else math.inf, abs(compared["delta_t_s"]), compared["distance_m"]),
+            {
+                **_public_stamp(row, now_ms),
+                "similarity": {
+                    "score": round(score, 4),
+                    **parts,
+                    "distanceM": round(compared["distance_m"], 1),
+                    "timeDifferenceS": compared["delta_t_s"],
+                    **({"valueDifference": difference} if difference is not None else {}),
+                },
+            },
+        ))
+    ranked.sort(key=lambda item: item[0])
+    shown = [stamp for _key, stamp in ranked[: max(1, min(int(limit), MAX_ITEMS))]]
+    live = {"live": True, "note": result.get("note")} if result.get("live") is True else {}
+    return {
+        "like": {k: v for k, v in {
+            "metric": given["metric"], "value": reference, "unit": given["unit"] or None,
+            "assignment": given["assignment"] or None, "source": given["source"] or None,
+            "time": _iso(time_ms), "voxel": _voxel(block[0], depth),
+        }.items() if v is not None},
+        "searched": {
+            "depth": depth,
+            "edgeM": voxel_edge_m(depth),
+            "voxels": [path_int_to_path_oct(p, depth) for p in block],
+        },
+        "kind": "forecast" if forecast else "observed",
+        "from": result.get("t0"),
+        "to": result.get("t1"),
+        "compared": len(rows),
+        **({"more": "Only the first 200 STAMPs of this window were compared. Narrow the time window or raise depth to compare the rest."} if len(rows) >= MAX_ITEMS else {}),
+        "count": len(shown),
+        "stamps": shown,
+        "method": (
+            f"Each STAMP's vector ({STAMP_VECTOR_VERSION}, 512 numbers, the same for the same STAMP data "
+            "on every system) is worked out at the time of asking and read part by part: place, time and value "
+            "from its numbers, wording by its word rule. Nothing is stored."
+        ),
+        **{k: v for k, v in live.items() if v is not None},
+        "attribution": result.get("attribution") or ATTRIBUTION,
+    }
+
+
+def _wording(field: str, text: Optional[str]) -> List[bytes]:
+    """The whole text and each of its words, by the rule of the STAMP vector.
+
+    These are the features that ``spec/STAMP_VECTOR.md`` section 6 hashes
+    into the text block of a vector. They are counted here before hashing,
+    because two different words can land on the same number of a block and
+    would then read as shared.
+    """
+    if not text:
+        return []
+    data = normalize_string_field_v2(field, text).encode("utf-8")
+    return [b"=" + data] + [b"~" + token for token in _vector_tokens(data)]
+
+
+def _shared_wording(mine: List[bytes], other: List[bytes]) -> float:
+    """How much of the wording of ``mine`` is also in ``other``: 0 to 1."""
+    if not mine:
+        return 0.0
+    left = list(other)
+    shared = 0
+    for feature in mine:
+        if feature in left:
+            left.remove(feature)
+            shared += 1
+    return round(shared / len(mine), 4)
+
+
+def _iso(time_ms: int) -> str:
+    from datetime import datetime, timezone
+
+    return datetime.fromtimestamp(time_ms / 1000, tz=timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def _read_failure(exc: Exception) -> str:
@@ -496,7 +763,13 @@ def _read_failure(exc: Exception) -> str:
     return "The Gobbo STAMP collection could not be reached. Try again shortly."
 
 
-TOOLS = [locate, voxel_info, make_stamp, score_forecast, vector_between, convert_to_stamps, get_stamps]
+TOOLS = [
+    locate, voxel_info, make_stamp, score_forecast, vector_between, convert_to_stamps, get_stamps,
+    find_similar_stamps,
+]
+
+#: Tools that read the public STAMP collection over the network.
+READING_TOOLS = (get_stamps, find_similar_stamps)
 
 
 def build_server() -> Any:
@@ -515,8 +788,8 @@ def build_server() -> Any:
     )
     for fn in TOOLS:
         server.tool(
-            annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=fn is get_stamps)
-        )(_as_tool(fn, in_thread=fn is get_stamps))
+            annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=fn in READING_TOOLS)
+        )(_as_tool(fn, in_thread=fn in READING_TOOLS))
     return server
 
 
@@ -563,7 +836,8 @@ def server_card(path: str = "/mcp") -> Dict[str, Any]:
         "name": "Gobbo STAMP",
         "description": (
             "Gobbo 9D Voxel Datum and Gobbo STAMP Technology for AI assistants: "
-            "Gobbo Voxel addresses, STAMP sentences, forecast scoring and public weather STAMPs."
+            "Gobbo Voxel addresses, STAMP sentences, STAMP vectors, forecast scoring, "
+            "public weather STAMPs and find-similar search."
         ),
         "protocol": "Model Context Protocol (streamable HTTP)",
         "endpoint": path,

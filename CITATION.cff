@@ -21,8 +21,8 @@ authors:
 repository-code: "https://github.com/gobbo-datum-labs/gobbo"
 url: "https://github.com/gobbo-datum-labs/gobbo"
 license: "Apache-2.0"
-version: "3.2.0"
-date-released: "2026-12-18"
+version: "3.3.0"
+date-released: "2026-12-19"
 keywords:
   - gobbo
   - gobbo-9d-voxel-datum
