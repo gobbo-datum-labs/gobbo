@@ -8,7 +8,9 @@
 
 **The standard:** the written specification is in [`spec/`](spec/README.md) and the shared conformance pack every implementation must pass is in [`conformance/`](conformance/README.md).
 
-**Languages:** Python (`pip install gobbo`), TypeScript (`npm install @gobbodatumlabs/gobbo`, source in [`ts/`](ts)), [Go](go) (`go get github.com/gobbo-datum-labs/gobbo/go@v1.1.0`), [Swift](swift) (add this repository's address as a package, version 3.3.0), [Rust](rust), [C](c) and [Kotlin](kotlin). Each works out the same Gobbo Voxel from latitude, longitude and altitude, mints the same `stamp_id`, writes the same sentence, builds the same STAMP vector and scores E-STAMPs the same way; all seven run the same conformance pack on every pull request.
+**Languages:** Python (`pip install gobbo`), TypeScript (`npm install @gobbodatumlabs/gobbo`, source in [`ts/`](ts)), [Go](go) (`go get github.com/gobbo-datum-labs/gobbo/go@v1.2.0`), [Swift](swift) (add this repository's address as a package, version 4.0.0), [Rust](rust), [C](c), [Kotlin](kotlin) and [C# / .NET](csharp). Each works out the same Gobbo Voxel from latitude, longitude and altitude, mints the same `stamp_id`, writes the same sentence, builds the same STAMP vector and scores E-STAMPs the same way; all eight are held to the same conformance pack. **Databases:** the same answers as SQL functions inside [PostgreSQL and Oracle](sql) (Gobbo Voxel, `stamp_id`, sentence, STAMP vector), held to the same pack.
+
+**The exactitude line (new in 4.0.0):** a second way to make a record, beside the first and changing nothing in it. Depth comes from the stated position error by strict containment at factor 1.0. When no error is stated the record says "not stated" and none is invented. Anything out of range is refused, never altered. Each record has a record ID (`stampv:3`), a fact ID that two producers of the same fact share (`factv:1`), a written address with check digits (`gv1:25:24961077860043419834183:96`) and the same STAMP vector. Every build gives the same answers; see [`spec/STAMP_LINE_3.md`](spec/STAMP_LINE_3.md).
 
 **For AI:** a STAMP server for AI assistants (`pip install "gobbo[mcp]"`, then `gobbo-mcp`), converters from GeoJSON, CSV, ADS-B, GPX, KML, METAR, weather model files (GRIB2, NetCDF), GeoTIFF and LAS, the STAMP vector (one fixed vector per STAMP, identical for identical STAMP data in every language), and give-to-get sharing at coarse Gobbo Voxels. See [`docs/AI_NATIVE.md`](docs/AI_NATIVE.md).
 
@@ -205,7 +207,9 @@ tests need the geospatial extra (`pip install "gobbo[geospatial]"`).
 | `gobbo/examples/` | Runnable training example scripts |
 | `spec/` | The Gobbo STAMP Standard: STAMP, `stampv:2`, exact datum transform |
 | `conformance/` | Shared conformance pack (golden vectors for every language) |
-| `ts/`, `rust/`, `c/`, `go/`, `kotlin/`, `swift/` | The other language SDKs |
+| `ts/`, `rust/`, `c/`, `go/`, `kotlin/`, `swift/`, `csharp/` | The other language SDKs |
+| `sql/` | Gobbo functions inside PostgreSQL and Oracle |
+| `embedded/` | ESP32 and other small boards: the C interface with no operating system underneath |
 | `docs/PAIRWISE_LINES_AND_ENRICHMENTS.md` | Pairwise lines, §7 encoding, E-STAMP linear model, parent/child means |
 | `gobbo/core/gobbo.py` | Octree path generation, converters, spatial ops |
 | `gobbo/core/gobbo_exact.py` | Exact fixed-point identity core (epoch v2) |

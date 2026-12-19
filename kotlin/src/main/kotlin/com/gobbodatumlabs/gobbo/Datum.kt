@@ -82,14 +82,14 @@ object GobboDatum {
     private fun bi(v: Long) = BigInteger.valueOf(v)
 
     private val FX = BigInteger.TEN.pow(30)
-    private val FX_PER_PM = BigInteger.TEN.pow(18)
+    internal val FX_PER_PM = BigInteger.TEN.pow(18)
     private val PI_FX = parseDecimalToFx("3.141592653589793238462643383279502884197")
     private val HALF_PI_FX = roundDiv(PI_FX, TWO)
     private val A_FX = parseDecimalToFx("6378137")
     private val B_FX = parseDecimalToFx("6356752.314245")
     private val E2_FX = FX - roundDiv(B_FX * B_FX, roundDiv(A_FX * A_FX, FX))
     private val ONE_MINUS_E2_FX = FX - E2_FX
-    private val ROOT_PM = BigInteger.TEN.pow(21)
+    internal val ROOT_PM = BigInteger.TEN.pow(21)
     private val OFFSET_PM = bi(5) * BigInteger.TEN.pow(20)
 
     /** Floor division, d > 0. */
@@ -220,7 +220,7 @@ object GobboDatum {
         return EcefPm(fxToPm(t.xFx), fxToPm(t.yFx), fxToPm(t.zFx))
     }
 
-    private fun gobboPm(p: EcefPm): List<BigInteger> {
+    internal fun gobboPm(p: EcefPm): List<BigInteger> {
         val g = listOf(OFFSET_PM + p.x, OFFSET_PM + p.y, OFFSET_PM + p.z)
         if (g.any { it.signum() < 0 || it >= ROOT_PM }) throw GobboException("Point outside the root Gobbo Voxel")
         return g
@@ -256,7 +256,7 @@ object GobboDatum {
 
     private fun clampDepth(depth: Int) = max(0, min(MAX_DEPTH, depth))
 
-    private fun pathIntFromGobboPm(g: List<BigInteger>, depth: Int) =
+    internal fun pathIntFromGobboPm(g: List<BigInteger>, depth: Int) =
         pathIntFromGridCell(axisIndex(g[0], depth), axisIndex(g[1], depth), axisIndex(g[2], depth), depth)
 
     /** The integer path of the Gobbo Voxel at depth that holds an ECEF point given in integer picometres. */

@@ -2,7 +2,11 @@
 // Copyright Gobbo Datum Labs.
 
 use crate::canonical::js_number_string;
+use crate::fmath;
 use crate::{err, GobboError};
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
 use num_bigint::BigUint;
 
 pub const FACT_KIND_ESTIMATE: &str = "estimate";
@@ -101,10 +105,10 @@ pub fn score_estamp(
     let combined = if sigmas.is_empty() {
         None
     } else {
-        Some(sigmas.iter().map(|e| e * e).sum::<f64>().sqrt())
+        Some(fmath::sqrt(sigmas.iter().map(|e| e * e).sum::<f64>()))
     };
     let z = combined.filter(|c| *c != 0.0).map(|c| error / c);
-    let within = combined.map(|c| error.abs() <= c);
+    let within = combined.map(|c| fmath::abs(error) <= c);
     let issued = estamp.issued_at_ms.unwrap_or(estamp.created_at_ms);
     let lead_s = (estamp.temporal_ms - issued) as f64 / 1000.0;
     let unit = if eu.is_empty() { ou } else { eu };
@@ -129,7 +133,7 @@ pub fn score_estamp(
         estamp_id: estamp.stamp_id.clone(),
         stamp_id: observed.stamp_id.clone(),
         error,
-        abs_error: error.abs(),
+        abs_error: fmath::abs(error),
         lead_time_s: lead_s,
         combined_sigma: combined,
         z,

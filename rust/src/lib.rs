@@ -12,11 +12,23 @@
 //!   (`spec/STAMP_VECTOR.md`)
 //!
 //! Held to the shared conformance pack in `conformance/`.
+//!
+//! Small boards (ESP32 and other microcontrollers): build with
+//! `default-features = false`. The crate is then `no_std` and needs only an
+//! allocator; every answer is the same. See `embedded/` in the repository.
+
+#![cfg_attr(not(feature = "std"), no_std)]
+
+extern crate alloc;
+
+use alloc::string::String;
 
 mod canonical;
 mod datum;
 mod estamp;
 pub mod ffi;
+mod fmath;
+mod line3;
 mod sentence;
 mod vector;
 
@@ -25,6 +37,7 @@ pub use canonical::{
     to_canonical_string_v2, CanonicalStampInput, CANONICAL_V2_VERSION_LINE, DATUM_ID,
 };
 pub use datum::*;
+pub use line3::*;
 pub use estamp::{score_estamp, EStampScore, ScorableStamp, FACT_KIND_ESTIMATE};
 pub use sentence::{build_stamp_sentence, format_time_phrase, SentenceInput, Tense};
 pub use vector::{
@@ -36,12 +49,13 @@ pub use vector::{
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GobboError(pub String);
 
-impl std::fmt::Display for GobboError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Display for GobboError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.write_str(&self.0)
     }
 }
 
+#[cfg(feature = "std")]
 impl std::error::Error for GobboError {}
 
 pub(crate) fn err<T>(msg: impl Into<String>) -> Result<T, GobboError> {

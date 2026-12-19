@@ -2,6 +2,8 @@
 // Copyright Gobbo Datum Labs.
 
 use crate::{err, GobboError};
+use alloc::format;
+use alloc::string::{String, ToString};
 use sha2::{Digest, Sha256};
 use unicode_normalization::UnicodeNormalization;
 
@@ -52,10 +54,11 @@ pub fn js_number_string(x: f64) -> Result<String, GobboError> {
     }
     let negative = x < 0.0;
     // `{:e}` gives the shortest digits that round-trip, as d[.ddd]e<exp>.
-    let sci = format!("{:e}", x.abs());
+    let sci = format!("{:e}", if negative { -x } else { x });
     let (mantissa, exp) = sci.split_once('e').expect("exponent");
     let exp10: i32 = exp.parse().expect("exponent digits");
     let digits: String = mantissa.chars().filter(|c| *c != '.').collect();
+    let digits = tie_to_even(x.abs(), &digits, exp10).unwrap_or(digits);
     let k = digits.len() as i32;
     let n = exp10 + 1;
     let out = if k <= n && n <= 21 {
@@ -70,6 +73,56 @@ pub fn js_number_string(x: f64) -> Result<String, GobboError> {
         format!("{}{rest}e{}{}", &digits[..1], if e >= 0 { "+" } else { "-" }, e.abs())
     };
     Ok(if negative { format!("-{out}") } else { out })
+}
+
+/// The number rule's tie case. When the value sits exactly halfway between
+/// two shortest digit strings that both read back to it, ECMAScript takes the
+/// one whose last digit is even; `{:e}` takes the upper one. Returns the even
+/// string when it differs from `digits`, by whole-number arithmetic only.
+fn tie_to_even(x_abs: f64, digits: &str, exp10: i32) -> Option<String> {
+    let bits = x_abs.to_bits();
+    let raw_exp = ((bits >> 52) & 0x7ff) as i32;
+    if raw_exp == 0 {
+        return None; // subnormal: its exact digits are far longer than any tie
+    }
+    let mut m: u64 = (bits & ((1u64 << 52) - 1)) | (1u64 << 52);
+    let mut f = 1075 - raw_exp; // value = m / 2^f
+    if f <= 0 {
+        return None; // a whole number cannot sit on a tie that reads back
+    }
+    while m & 1 == 0 && f > 0 {
+        m >>= 1;
+        f -= 1;
+    }
+    if f == 0 || f > 27 {
+        return None;
+    }
+    // value = m * 5^f / 10^f, so the exact significant digits are those of m * 5^f.
+    let exact = ((m as u128) * 5u128.pow(f as u32)).to_string();
+    let k = digits.len();
+    if exact.len() != k + 1 || !exact.ends_with('5') {
+        return None;
+    }
+    let lower = &exact[..k];
+    let last = lower.as_bytes()[k - 1] - b'0';
+    let want: String = if last % 2 == 0 {
+        lower.to_string()
+    } else {
+        // lower ends in an odd digit, so adding one cannot carry
+        let mut b = lower.as_bytes().to_vec();
+        b[k - 1] += 1;
+        String::from_utf8(b).ok()?
+    };
+    if want == digits {
+        return None;
+    }
+    // Only when the even string also reads back to the same number.
+    let text = format!("{}.{}e{}", &want[..1], &want[1..], exp10);
+    let text = if k == 1 { format!("{}e{}", want, exp10) } else { text };
+    match text.parse::<f64>() {
+        Ok(v) if v == x_abs => Some(want),
+        _ => None,
+    }
 }
 
 /// Floor a lossless epoch string (seconds through femtoseconds, scale by
@@ -106,7 +159,7 @@ fn number_field(v: Option<f64>) -> Result<String, GobboError> {
     }
 }
 
-fn line(key: &str, value: &str) -> String {
+pub(crate) fn line(key: &str, value: &str) -> String {
     format!("{key}:{}:{value}", value.len())
 }
 

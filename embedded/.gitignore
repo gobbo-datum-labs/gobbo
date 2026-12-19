@@ -1,0 +1,11 @@
+# Made by build.sh
+dist/
+esp-idf/gobbo/lib/
+esp-idf/gobbo/include/
+# Made by ESP-IDF
+esp-idf/conformance/build*/
+esp-idf/conformance/sdkconfig
+esp-idf/conformance/sdkconfig.old
+esp-idf/conformance/main/pack.jsonl
+esp-idf/conformance/managed_components/
+esp-idf/conformance/dependencies.lock

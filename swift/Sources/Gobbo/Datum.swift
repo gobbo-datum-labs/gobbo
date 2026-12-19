@@ -105,7 +105,7 @@ private func pow10(_ n: Int) -> GobboInt {
     return out
 }
 
-private enum Fx {
+enum Fx {
     static let one = pow10(30)
     static let perPm = pow10(18)
     static let pi = try! Gobbo.parseDecimalToFx("3.141592653589793238462643383279502884197")
@@ -292,7 +292,7 @@ extension Gobbo {
         return EcefPm(x: fxToPm(t.xFx), y: fxToPm(t.yFx), z: fxToPm(t.zFx))
     }
 
-    private static func gobboPm(_ p: EcefPm) throws -> [GobboInt] {
+    static func gobboPm(_ p: EcefPm) throws -> [GobboInt] {
         let g = [Fx.offsetPm + p.x, Fx.offsetPm + p.y, Fx.offsetPm + p.z]
         if g.contains(where: { $0.isNegative || $0 >= Fx.rootPm }) { throw outsideRoot }
         return g
@@ -330,7 +330,7 @@ extension Gobbo {
 
     private static func clampDepth(_ depth: Int) -> Int { Swift.max(0, Swift.min(maxDepth, depth)) }
 
-    private static func pathIntFromGobboPm(_ g: [GobboInt], _ depth: Int) -> GobboInt {
+    static func pathIntFromGobboPm(_ g: [GobboInt], _ depth: Int) -> GobboInt {
         pathIntFromGridCell(axisIndex(g[0], depth), axisIndex(g[1], depth), axisIndex(g[2], depth), depth: depth)
     }
 

@@ -10,7 +10,12 @@
 //! and Tilt, the segment walk) are for display and vectors and never decide
 //! an address.
 
+use crate::fmath;
 use crate::{err, GobboError};
+use alloc::format;
+use alloc::string::String;
+use alloc::vec;
+use alloc::vec::Vec;
 use num_bigint::{BigInt, Sign};
 use sha2::{Digest, Sha256};
 
@@ -21,8 +26,11 @@ pub const ROOT_METERS: f64 = 1_000_000_000.0;
 /// Offset from ECEF to Gobbo coordinates in metres (the root centre).
 pub const CENTER_METERS: f64 = ROOT_METERS / 2.0;
 
+#[cfg(test)]
 const PI_STRING: &str = "3.141592653589793238462643383279502884197";
+#[cfg(test)]
 const WGS84_A_STRING: &str = "6378137";
+#[cfg(test)]
 const WGS84_B_STRING: &str = "6356752.314245";
 
 fn big(v: i64) -> BigInt {
@@ -73,30 +81,43 @@ struct Consts {
     offset_pm: BigInt,
 }
 
+// The constants at the 10^30 scale, as integers. `consts_from_strings` (a
+// test) derives each one from the decimal strings above and checks it.
+const FX: i128 = 1_000_000_000_000_000_000_000_000_000_000;
+const PI_FX: i128 = 3_141_592_653_589_793_238_462_643_383_280;
+const HALF_PI_FX: i128 = 1_570_796_326_794_896_619_231_321_691_640;
+const A_FX: i128 = 6_378_137_000_000_000_000_000_000_000_000_000_000;
+const E2_FX: i128 = 6_694_379_990_197_413_546_781_985_667;
+
+fn build_consts() -> Consts {
+    Consts {
+        fx: BigInt::from(FX),
+        fx_per_pm: pow10(18),
+        pi: BigInt::from(PI_FX),
+        half_pi: BigInt::from(HALF_PI_FX),
+        a: BigInt::from(A_FX),
+        e2: BigInt::from(E2_FX),
+        one_minus_e2: BigInt::from(FX - E2_FX),
+        root_pm: pow10(21),
+        offset_pm: big(5) * pow10(20),
+    }
+}
+
+/// Built once and kept where the standard library is present.
+#[cfg(feature = "std")]
 fn consts() -> &'static Consts {
     static C: std::sync::OnceLock<Consts> = std::sync::OnceLock::new();
-    C.get_or_init(|| {
-        let fx = pow10(30);
-        let pi = parse_decimal_to_fx(PI_STRING).expect("pi");
-        let a = parse_decimal_to_fx(WGS84_A_STRING).expect("a");
-        let b = parse_decimal_to_fx(WGS84_B_STRING).expect("b");
-        let e2 = &fx - round_div(&(&b * &b), &round_div(&(&a * &a), &fx));
-        Consts {
-            fx_per_pm: pow10(18),
-            half_pi: round_div(&pi, &big(2)),
-            pi,
-            one_minus_e2: &fx - &e2,
-            e2,
-            a,
-            root_pm: pow10(21),
-            offset_pm: big(5) * pow10(20),
-            fx,
-        }
-    })
+    C.get_or_init(build_consts)
+}
+
+/// Small boards: no shared state, so the constants are built when asked for.
+#[cfg(not(feature = "std"))]
+fn consts() -> Consts {
+    build_consts()
 }
 
 fn mul_fx(a: &BigInt, b: &BigInt) -> BigInt {
-    round_div(&(a * b), &consts().fx)
+    round_div(&(a * b), &BigInt::from(FX))
 }
 
 /// Parse a plain decimal string (`-123.456`, `42`) to the 10^30 scale.
@@ -181,7 +202,7 @@ fn sin_taylor(x: &BigInt) -> BigInt {
 
 fn cos_taylor(x: &BigInt) -> BigInt {
     let x2 = mul_fx(x, x);
-    let mut t = consts().fx.clone();
+    let mut t = BigInt::from(FX);
     let mut sum = t.clone();
     let mut k: i64 = 1;
     loop {
@@ -300,7 +321,7 @@ pub fn lla_to_ecef_pm(lat: f64, lon: f64, alt: f64) -> Result<EcefPm, GobboError
     Ok(EcefPm { x: fx_to_pm(&t.x_fx), y: fx_to_pm(&t.y_fx), z: fx_to_pm(&t.z_fx) })
 }
 
-fn gobbo_pm(p: &EcefPm) -> Result<[BigInt; 3], GobboError> {
+pub(crate) fn gobbo_pm(p: &EcefPm) -> Result<[BigInt; 3], GobboError> {
     let c = consts();
     let g = [&c.offset_pm + &p.x, &c.offset_pm + &p.y, &c.offset_pm + &p.z];
     if g.iter().any(|v| is_neg(v) || *v >= c.root_pm) {
@@ -354,7 +375,7 @@ fn grid_cell_from_path_int(path_int: &BigInt, depth: u32) -> [BigInt; 3] {
     cell
 }
 
-fn path_int_from_gobbo_pm(g: &[BigInt; 3], depth: u32) -> BigInt {
+pub(crate) fn path_int_from_gobbo_pm(g: &[BigInt; 3], depth: u32) -> BigInt {
     let d = depth.min(MAX_DEPTH);
     path_int_from_grid_cell(&axis_index(&g[0], d), &axis_index(&g[1], d), &axis_index(&g[2], d), d)
 }
@@ -387,7 +408,7 @@ pub fn compute_gobbo(lat: f64, lon: f64, alt: f64, depth: u32) -> Result<Voxel, 
 }
 
 fn margin_radius_pm(precision_m: f64) -> BigInt {
-    let safe = if precision_m.is_finite() { precision_m.max(0.001) } else { 5.0 };
+    let safe = if precision_m.is_finite() { if precision_m > 0.001 { precision_m } else { 0.001 } } else { 5.0 };
     let p_fx = float64_to_fx(safe).expect("finite");
     ceil_div(&(p_fx * 23), &(&consts().fx_per_pm * 20))
 }
@@ -488,7 +509,7 @@ fn big_to_f64(v: &BigInt) -> f64 {
 }
 
 fn grid_index_to_meters(index: &BigInt, depth: u32) -> f64 {
-    let cell = ROOT_METERS / 2f64.powi(depth as i32);
+    let cell = ROOT_METERS / fmath::pow2(depth);
     let low: BigInt = index & big(4095);
     let high: BigInt = index >> 12usize;
     big_to_f64(&high) * (cell * 4096.0) + big_to_f64(&low) * cell
@@ -519,17 +540,57 @@ pub fn lla_to_ecef(lat: f64, lon: f64, alt: f64) -> [f64; 3] {
     const A: f64 = 6378137.0;
     const B: f64 = 6356752.314245;
     let e2 = 1.0 - (B * B) / (A * A);
-    let lat = lat.min(90.0).max(-90.0);
-    let mut n = (lon + 180.0) % 360.0;
+    let lat = fmath::clamp(lat, -90.0, 90.0);
+    let mut n = fmath::fmod(lon + 180.0, 360.0);
     if n < 0.0 {
         n += 360.0;
     }
     let lon = n - 180.0;
-    let phi = lat * std::f64::consts::PI / 180.0;
-    let lambda = lon * std::f64::consts::PI / 180.0;
-    let (s, c) = (phi.sin(), phi.cos());
-    let nn = A / (1.0 - e2 * s * s).sqrt();
-    [(nn + alt) * c * lambda.cos(), (nn + alt) * c * lambda.sin(), (nn * (1.0 - e2) + alt) * s]
+    let phi = lat * core::f64::consts::PI / 180.0;
+    let lambda = lon * core::f64::consts::PI / 180.0;
+    let (s, c) = (fmath::sin(phi), fmath::cos(phi));
+    let nn = A / fmath::sqrt(1.0 - e2 * s * s);
+    [(nn + alt) * c * fmath::cos(lambda), (nn + alt) * c * fmath::sin(lambda), (nn * (1.0 - e2) + alt) * s]
+}
+
+/// ECEF metres to latitude and longitude in degrees and altitude in metres
+/// above the ellipsoid, in float64. For display; it never decides an address.
+pub fn ecef_to_lla(x: f64, y: f64, z: f64) -> [f64; 3] {
+    const A: f64 = 6378137.0;
+    const B: f64 = 6356752.314245;
+    let e2 = 1.0 - (B * B) / (A * A);
+    let p = fmath::sqrt(x * x + y * y);
+    let lon = fmath::atan2(y, x);
+    let mut lat = fmath::atan2(z, p * (1.0 - e2));
+    let mut alt = 0.0;
+    for _ in 0..50 {
+        let (s, c) = (fmath::sin(lat), fmath::cos(lat));
+        let w = fmath::sqrt(1.0 - e2 * s * s);
+        let n = A / w;
+        alt = p * c + z * s - A * w;
+        let next = fmath::atan2(z, p * (1.0 - e2 * n / (n + alt)));
+        if next == lat {
+            break;
+        }
+        lat = next;
+    }
+    let deg = 180.0 / core::f64::consts::PI;
+    [lat * deg, lon * deg, if alt == 0.0 { 0.0 } else { alt }]
+}
+
+fn pm_to_meters(pm: &BigInt) -> f64 {
+    let unit = pow10(12);
+    // Both parts are below 2^53; the quotient truncates toward zero.
+    big_to_f64(&(pm / &unit)) + big_to_f64(&(pm % &unit)) / 1e12
+}
+
+/// The centre of a Gobbo Voxel as latitude and longitude in degrees and
+/// altitude in metres: the way back from a Gobbo Voxel to a place. The
+/// centre is exact in picometres ([`voxel_center_ecef_pm`]); the last step
+/// to degrees is float64, for display.
+pub fn voxel_center_lla(path_int: &BigInt, depth: u32) -> [f64; 3] {
+    let c = voxel_center_ecef_pm(path_int, depth);
+    ecef_to_lla(pm_to_meters(&c.x), pm_to_meters(&c.y), pm_to_meters(&c.z))
 }
 
 /// ECEF metres to Gobbo metres. Refuses a point outside the root Gobbo Voxel.
@@ -551,7 +612,7 @@ pub struct GhnBasis {
 }
 
 pub fn ghn_basis_from_ecef(x: f64, y: f64, z: f64) -> GhnBasis {
-    let r = (x * x + y * y + z * z).sqrt();
+    let r = fmath::sqrt(x * x + y * y + z * z);
     if r < 1e-10 {
         return GhnBasis { north: [0.0, 0.0, 1.0], east: [0.0, 1.0, 0.0], down: [0.0, 0.0, -1.0] };
     }
@@ -559,7 +620,7 @@ pub fn ghn_basis_from_ecef(x: f64, y: f64, z: f64) -> GhnBasis {
     let down = [-up[0], -up[1], -up[2]];
     let dot = up[2];
     let mut north = [0.0 - dot * up[0], 0.0 - dot * up[1], 1.0 - dot * up[2]];
-    let mag = |v: &[f64; 3]| (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+    let mag = |v: &[f64; 3]| fmath::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     let mut n_mag = mag(&north);
     if n_mag < 1e-10 {
         let dot_y = up[1];
@@ -590,15 +651,15 @@ pub struct TwoTd {
 /// Traverse is the angle in the X-Y plane from -X (0 to 360 degrees); tilt
 /// is the angle from -Z toward +Z (0 to 180 degrees).
 pub fn ecef_offset_to_two_td(dx: f64, dy: f64, dz: f64) -> TwoTd {
-    let d = (dx * dx + dy * dy + dz * dz).sqrt();
+    let d = fmath::sqrt(dx * dx + dy * dy + dz * dz);
     if d < 1e-10 {
         return TwoTd { traverse_deg: 0.0, tilt_deg: 0.0, distance_m: 0.0 };
     }
-    let tilt_deg = (-dz / d).min(1.0).max(-1.0).acos() * 180.0 / std::f64::consts::PI;
-    let h = (dx * dx + dy * dy).sqrt();
+    let tilt_deg = fmath::acos(fmath::clamp(-dz / d, -1.0, 1.0)) * 180.0 / core::f64::consts::PI;
+    let h = fmath::sqrt(dx * dx + dy * dy);
     let mut traverse_deg = 0.0;
     if h >= 1e-10 {
-        traverse_deg = dy.atan2(-dx) * 180.0 / std::f64::consts::PI;
+        traverse_deg = fmath::atan2(dy, -dx) * 180.0 / core::f64::consts::PI;
         if traverse_deg < 0.0 {
             traverse_deg += 360.0;
         }
@@ -616,7 +677,7 @@ pub fn traverse_voxels_between_ecef(start: [f64; 3], end: [f64; 3], depth: u32) 
     let g0 = ecef_to_gobbo(start[0], start[1], start[2])?;
     let g1 = ecef_to_gobbo(end[0], end[1], end[2])?;
     let d = [g1[0] - g0[0], g1[1] - g0[1], g1[2] - g0[2]];
-    let n = 2f64.powi(depth as i32);
+    let n = fmath::pow2(depth);
     let h = ROOT_METERS / n;
     let off = &consts().offset_pm;
     let mut idx = [0f64; 3];
@@ -626,7 +687,7 @@ pub fn traverse_voxels_between_ecef(start: [f64; 3], end: [f64; 3], depth: u32) 
     let cell = |i: &[f64; 3]| {
         path_int_from_grid_cell(&BigInt::from(i[0] as u64), &BigInt::from(i[1] as u64), &BigInt::from(i[2] as u64), depth)
     };
-    if d.iter().all(|v| v.abs() < EPS) {
+    if d.iter().all(|v| fmath::abs(*v) < EPS) {
         return Ok(vec![cell(&idx)]);
     }
     let mut step = [0f64; 3];
@@ -634,8 +695,8 @@ pub fn traverse_voxels_between_ecef(start: [f64; 3], end: [f64; 3], depth: u32) 
     let mut t_delta = [f64::INFINITY; 3];
     for a in 0..3 {
         step[a] = if d[a] > EPS { 1.0 } else if d[a] < -EPS { -1.0 } else { 0.0 };
-        if d[a].abs() > EPS {
-            t_delta[a] = h / d[a].abs();
+        if fmath::abs(d[a]) > EPS {
+            t_delta[a] = h / fmath::abs(d[a]);
         }
         if step[a] > 0.0 {
             t_max[a] = ((idx[a] + 1.0) * h - g0[a]) / d[a];
@@ -661,7 +722,7 @@ pub fn traverse_voxels_between_ecef(start: [f64; 3], end: [f64; 3], depth: u32) 
         }
         t = t_next;
         for a in 0..3 {
-            if (t_max[a] - t_next).abs() <= EPS * (1.0 + t_next.abs()) && step[a] != 0.0 {
+            if fmath::abs(t_max[a] - t_next) <= EPS * (1.0 + fmath::abs(t_next)) && step[a] != 0.0 {
                 idx[a] += step[a];
                 t_max[a] += t_delta[a];
             }
@@ -713,4 +774,24 @@ pub fn to_canonical_string_v1(s: &CanonicalV1Input) -> Result<String, GobboError
 pub fn stamp_id_v1(s: &CanonicalV1Input) -> Result<String, GobboError> {
     let digest = Sha256::digest(to_canonical_string_v1(s)?.as_bytes());
     Ok(digest.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The integer constants are the decimal strings of the specification.
+    #[test]
+    fn consts_from_strings() {
+        let fx = pow10(30);
+        let pi = parse_decimal_to_fx(PI_STRING).unwrap();
+        let a = parse_decimal_to_fx(WGS84_A_STRING).unwrap();
+        let b = parse_decimal_to_fx(WGS84_B_STRING).unwrap();
+        let e2 = &fx - round_div(&(&b * &b), &round_div(&(&a * &a), &fx));
+        assert_eq!(fx, BigInt::from(FX));
+        assert_eq!(round_div(&pi, &big(2)), BigInt::from(HALF_PI_FX));
+        assert_eq!(pi, BigInt::from(PI_FX));
+        assert_eq!(a, BigInt::from(A_FX));
+        assert_eq!(e2, BigInt::from(E2_FX));
+    }
 }

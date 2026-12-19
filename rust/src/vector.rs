@@ -7,6 +7,10 @@
 
 use crate::canonical::normalize_field;
 use crate::{err, voxel_center_ecef_pm, GobboError};
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::vec;
 use num_bigint::BigInt;
 use sha2::{Digest, Sha256};
 
@@ -139,7 +143,7 @@ fn tokens(data: &[u8]) -> Vec<Vec<u8>> {
         } else if b.is_ascii_digit() || b.is_ascii_lowercase() || b >= 0x80 {
             cur.push(b);
         } else if !cur.is_empty() {
-            out.push(std::mem::take(&mut cur));
+            out.push(core::mem::take(&mut cur));
         }
     }
     if !cur.is_empty() {

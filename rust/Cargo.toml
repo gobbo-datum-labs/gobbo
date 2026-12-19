@@ -1,6 +1,6 @@
 [package]
 name = "gobbo"
-version = "3.3.0"
+version = "4.0.0"
 edition = "2021"
 rust-version = "1.70"
 description = "Gobbo 9D Voxel Datum and Gobbo STAMP: the Gobbo Voxel from latitude and longitude, stamp_id, the STAMP sentence and E-STAMP scoring"
@@ -17,11 +17,29 @@ exclude = ["tests/"]
 [lib]
 crate-type = ["rlib", "staticlib", "cdylib"]
 
+[features]
+default = ["std"]
+# The standard library. Turn off (default-features = false) for small boards:
+# the crate is then no_std and needs only an allocator.
+std = ["sha2/std", "unicode-normalization/std", "num-bigint/std"]
+# For a C program on a small board (ESP-IDF, Arduino): the static library
+# takes its memory from the C malloc/free and stops with abort().
+c-embedded = []
+
 [dependencies]
-sha2 = "0.10"
-unicode-normalization = "0.1"
-num-bigint = "0.4"
+sha2 = { version = "0.10", default-features = false }
+unicode-normalization = { version = "0.1", default-features = false }
+num-bigint = { version = "0.4", default-features = false }
+libm = "0.2"
 
 [dev-dependencies]
 serde_json = { version = "1", features = ["float_roundtrip"] }
 num-bigint = "0.4"
+
+# Small boards: built for size. Used by embedded/build.sh.
+[profile.small]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

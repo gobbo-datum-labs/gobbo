@@ -5,6 +5,7 @@
 
 use gobbo::*;
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 fn pack(name: &str) -> Value {
     let path = format!("{}/../conformance/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -342,5 +343,143 @@ fn stamp_vector() {
     }
     for c in p["rejected"].as_array().unwrap() {
         assert!(build_stamp_vector(&vector_input(&c["input"])).is_err(), "{}", c["name"]);
+    }
+}
+
+/// The way back from a Gobbo Voxel to a place (display path, float64). The
+/// first check is the Python reference value; the second is that the centre
+/// of every Gobbo Voxel in the pack, down to depth 50, lies in that voxel.
+#[test]
+fn voxel_to_place() {
+    let p: BigInt = "48752105195416256316".parse().unwrap();
+    let lla = voxel_center_lla(&p, 22);
+    assert!((lla[0] - 38.871419318377335).abs() < 1e-9);
+    assert!((lla[1] - -77.05624486942769).abs() < 1e-9);
+    assert!((lla[2] - 30.1102883676067).abs() < 1e-6);
+
+    let pack = pack("gobbo-golden-vectors.json");
+    let mut checked = 0;
+    for pt in pack["points"].as_array().unwrap() {
+        for v in pt["voxels"].as_array().unwrap() {
+            let depth = v["depth"].as_u64().unwrap() as u32;
+            if depth > 50 {
+                continue;
+            }
+            let path = bi(&v["pathInt"]);
+            let c = voxel_center_lla(&path, depth);
+            assert_eq!(compute_gobbo(c[0], c[1], c[2], depth).unwrap().path_int, path, "{} d{depth}", pt["name"]);
+            checked += 1;
+        }
+    }
+    assert!(checked >= 20);
+}
+
+// ---------------------------------------------------------------------------
+// The exactitude line (spec/STAMP_LINE_3.md)
+// ---------------------------------------------------------------------------
+
+fn fbits(v: &Value) -> Option<f64> {
+    v.as_str().map(|h| f64::from_bits(u64::from_str_radix(h, 16).unwrap()))
+}
+
+fn bigv(v: &Value) -> num_bigint::BigInt {
+    v.as_str().unwrap().parse().unwrap()
+}
+
+fn refused(v: &Value) -> bool {
+    v["refused"].as_bool().unwrap_or(false)
+}
+
+#[test]
+fn line3_containment() {
+    let p = pack("stamp-line-3-vectors.json");
+    let cases = p["containment"].as_array().unwrap();
+    assert!(cases.len() > 1000);
+    for c in cases {
+        let got = voxel_for_error(fbits(&c["lat"]).unwrap(), fbits(&c["lon"]).unwrap(), fbits(&c["alt"]).unwrap(), fbits(&c["error"]));
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+        } else {
+            let (path, depth) = got.unwrap();
+            assert_eq!((path, depth as i64), (bigv(&c["pathInt"]), c["depth"].as_i64().unwrap()), "{c}");
+        }
+    }
+}
+
+#[test]
+fn line3_time() {
+    let p = pack("stamp-line-3-vectors.json");
+    for c in p["time"].as_array().unwrap() {
+        let got = time_ms_from_text(c["text"].as_str().unwrap());
+        if refused(c) {
+            assert!(got.is_err(), "must refuse: {c}");
+        } else {
+            assert_eq!(got.unwrap().to_string(), c["ms"].as_str().unwrap());
+        }
+    }
+}
+
+#[test]
+fn line3_stamps() {
+    let p = pack("stamp-line-3-vectors.json");
+    for c in p["stamps"].as_array().unwrap() {
+        let i = &c["input"];
+        let ms = |k: &str| i[k].as_str().unwrap().parse::<i128>().unwrap();
+        let fits = |v: i128| v >= i64::MIN as i128 && v <= i64::MAX as i128;
+        if !fits(ms("temporalMs")) || !fits(ms("createdAtMs")) {
+            assert!(refused(c));
+            continue;
+        }
+        let st = Stamp3 {
+            path_int: bigv(&i["pathInt"]),
+            depth: i["depth"].as_i64().unwrap(),
+            temporal_ms: ms("temporalMs") as i64,
+            assignment: s(i, "assignment"),
+            metric: s(i, "metric"),
+            point: s(i, "point"),
+            source: s(i, "source"),
+            created_at_ms: ms("createdAtMs") as i64,
+            fact_kind: s(i, "factKind"),
+            position_error: fbits(&i["positionError"]),
+            point_value: os(i, "pointValue"),
+            lat: fbits(&i["lat"]),
+            lon: fbits(&i["lon"]),
+            alt: fbits(&i["alt"]),
+            lat_text: os(i, "latText"),
+            lon_text: os(i, "lonText"),
+            alt_text: os(i, "altText"),
+            point_error: fbits(&i["pointError"]),
+        };
+        if refused(c) {
+            assert!(stamp_id_3(&st).is_err(), "must refuse: {c}");
+        } else {
+            assert_eq!(canonical_string_3(&st).unwrap(), c["canonical"].as_str().unwrap());
+            assert_eq!(stamp_id_3(&st).unwrap(), c["stampId"].as_str().unwrap());
+            assert_eq!(fact_canonical_string(&st).unwrap(), c["factCanonical"].as_str().unwrap());
+            assert_eq!(fact_id(&st).unwrap(), c["factId"].as_str().unwrap());
+            let mut h = Sha256::new();
+            for v in stamp_vector_3(&st).unwrap() {
+                h.update(v.to_be_bytes());
+            }
+            let hex: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
+            assert_eq!(hex, c["vectorSha256"].as_str().unwrap());
+        }
+    }
+}
+
+#[test]
+fn line3_addresses_and_contains() {
+    let p = pack("stamp-line-3-vectors.json");
+    for c in p["addresses"]["valid"].as_array().unwrap() {
+        let (path, depth) = (bigv(&c["pathInt"]), c["depth"].as_i64().unwrap());
+        assert_eq!(format_address(&path, depth).unwrap(), c["text"].as_str().unwrap());
+        assert_eq!(parse_address(c["text"].as_str().unwrap()).unwrap(), (path, depth));
+    }
+    for t in p["addresses"]["invalid"].as_array().unwrap() {
+        assert!(parse_address(t.as_str().unwrap()).is_err(), "must refuse: {t}");
+    }
+    for c in p["contains"].as_array().unwrap() {
+        let got = voxel_contains(&bigv(&c["pathA"]), c["depthA"].as_i64().unwrap(), &bigv(&c["pathB"]), c["depthB"].as_i64().unwrap()).unwrap();
+        assert_eq!(got, c["contains"].as_bool().unwrap());
     }
 }

@@ -172,7 +172,7 @@ object Gobbo {
         return if (ms.bitLength() < 64) ms.toLong() else null
     }
 
-    private fun line(key: String, value: String): String =
+    internal fun line(key: String, value: String): String =
         "$key:${value.toByteArray(Charsets.UTF_8).size}:$value"
 
     private fun integerField(field: String, v: Long): String {

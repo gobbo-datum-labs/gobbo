@@ -63,6 +63,19 @@ int main(void) {
     int d = gobbo_depth_for_precision(plat, plon, 0, 5);
     printf("%s depth for 5 m precision\n", d == 22 ? "ok  " : "FAIL");
     if (d != 22) failed++;
+    {
+        /* The way back: the centre of the depth 22 Gobbo Voxel as a place
+         * (the value the Python reference gives), and it lies in that voxel. */
+        double lla[3] = {0, 0, 0};
+        int rc = gobbo_voxel_center_lla("48752105195416256316", 22, lla);
+        int near = rc == 0 && lla[0] > 38.871419317 && lla[0] < 38.871419320 &&
+                   lla[1] > -77.056244870 && lla[1] < -77.056244868 &&
+                   lla[2] > 30.110288 && lla[2] < 30.110289;
+        printf("%s voxel centre as latitude, longitude, altitude\n", near ? "ok  " : "FAIL");
+        if (!near) failed++;
+        failed += check("centre lies in its own Gobbo Voxel",
+            gobbo_voxel_path_int(lla[0], lla[1], lla[2], 22), "48752105195416256316");
+    }
     char *bad = gobbo_voxel_path_int(plat, plon, 0, 61);
     printf("%s depth 61 refused\n", bad == NULL ? "ok  " : "FAIL");
     if (bad != NULL) { failed++; gobbo_string_free(bad); }
@@ -94,6 +107,81 @@ int main(void) {
             "adsb.lol", 1752444000123LL, NULL, NULL, NULL, "guess", got);
         printf("%s STAMP vector unknown fact kind refused\n", rc == -1 ? "ok  " : "FAIL");
         if (rc != -1) failed++;
+    }
+
+    /* The exactitude line (spec/STAMP_LINE_3.md); values from the Python
+     * reference. The full pack runs in the Rust tests over the same code. */
+    {
+        double e5 = 5, pe = 3, zero = 0;
+        double la = 38.5, lo = -77.25, al = 100.5;
+        int64_t ms = 0;
+        failed += check("line 3 voxel, error 5 m",
+            gobbo_voxel_for_error(la, lo, al, &e5), "24961077860043419834183@25");
+        failed += check("line 3 voxel, error not stated",
+            gobbo_voxel_for_error(la, lo, al, NULL),
+            "1012541610612083489266064261621341771985117742678865819@60");
+        char *r = gobbo_voxel_for_error(la, lo, al, &zero);
+        printf("%s line 3 zero error refused\n", r == NULL ? "ok  " : "FAIL");
+        if (r != NULL) { failed++; gobbo_string_free(r); }
+        r = gobbo_voxel_for_error(91, lo, al, NULL);
+        printf("%s line 3 latitude 91 refused\n", r == NULL ? "ok  " : "FAIL");
+        if (r != NULL) { failed++; gobbo_string_free(r); }
+        failed += check("line 3 record ID",
+            gobbo_stamp_id_3("24961077860043419834183", 25, 1752444000000LL,
+                "callsign:GDL1", "ground_speed_kt", "452", "452", &la, &lo,
+                &al, "38.5", "-77.25", "100.5", &e5, &pe, "raw_measurement",
+                "adsb.lol", 1752444000123LL),
+            "0f0ec2f8bc48b53c714e7846c27dbc91953289bb20e5fa09840a3383f7e4dc3f");
+        failed += check("line 3 fact ID",
+            gobbo_fact_id("24961077860043419834183", 25, 1752444000000LL,
+                "callsign:GDL1", "ground_speed_kt", "452"),
+            "fe74bde4512f03f544b7fd22575c11893ca2460dc4eb6da40ffa8b8b8ed84a42");
+        failed += check("line 3 written address",
+            gobbo_format_address("24961077860043419834183", 25),
+            "gv1:25:24961077860043419834183:96");
+        failed += check("line 3 written address read back",
+            gobbo_parse_address("gv1:25:24961077860043419834183:96"),
+            "24961077860043419834183@25");
+        r = gobbo_parse_address("gv1:25:24961077860043419834184:96");
+        printf("%s line 3 wrong check digits refused\n", r == NULL ? "ok  " : "FAIL");
+        if (r != NULL) { failed++; gobbo_string_free(r); }
+        {
+            static double v3[512];
+            int nz = 0, i;
+            int vr = gobbo_stamp_vector_3("24961077860043419834183", 25,
+                1752444000000LL, "callsign:GDL1", "ground_speed_kt", "452",
+                "452", &la, &lo, &al, "38.5", "-77.25", "100.5", &e5, NULL,
+                "raw_measurement", "adsb.lol", 1752444000123LL, v3);
+            for (i = 0; i < 512; i++) if (v3[i] != 0.0) nz++;
+            int good = vr == 0 && v3[0] == 1103088.0 && v3[1] == 259696960450.0
+                && v3[6] == 25.0 && v3[7] == 1752444000000.0 && v3[8] == 0.0
+                && v3[9] == 1752444000123.0 && v3[11] == 452.0
+                && v3[14] == 1.0 && v3[15] == 5.0 && nz == 32;
+            printf("%s line 3 vector\n", good ? "ok  " : "FAIL");
+            if (!good) failed++;
+            vr = gobbo_stamp_vector_3("24961077860043419834183", 25,
+                1752444000000LL, "callsign:GDL1", "ground_speed_kt", "452",
+                "452", &la, &lo, &al, "38.5", "-77.25", "100.5", NULL, NULL,
+                "raw_measurement", "adsb.lol", 1752444000123LL, v3);
+            good = vr == 0 && v3[14] == 0.0 && v3[15] == 0.0;
+            printf("%s line 3 vector, error not stated\n", good ? "ok  " : "FAIL");
+            if (!good) failed++;
+            vr = gobbo_stamp_vector_3("24961077860043419834183", 25,
+                1752444000000LL, "callsign:GDL1", "ground_speed_kt", "452",
+                "452", &la, &lo, &al, "38.5", "-77.25", "100.5", &e5, NULL,
+                "guess", "adsb.lol", 1752444000123LL, v3);
+            printf("%s line 3 vector unknown fact kind refused\n", vr == -1 ? "ok  " : "FAIL");
+            if (vr != -1) failed++;
+        }
+        int c = gobbo_voxel_contains("24961077860043419834183", 25,
+            "1012541610612083489266064261621341771985117742678865819", 60);
+        printf("%s line 3 containment\n", c == 1 ? "ok  " : "FAIL");
+        if (c != 1) failed++;
+        int t = gobbo_time_ms_from_text("1752444000", &ms);
+        int tok = t == 0 && ms == 1752444000000LL
+            && gobbo_time_ms_from_text(" 1752444000", &ms) == -1;
+        printf("%s line 3 time text\n", tok ? "ok  " : "FAIL");
+        if (!tok) failed++;
     }
 
     return failed;

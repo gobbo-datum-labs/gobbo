@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.gobbodatumlabs"
-version = "3.3.0"
+version = "4.0.0"
 
 repositories {
     mavenCentral()

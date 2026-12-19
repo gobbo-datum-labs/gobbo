@@ -53,8 +53,14 @@ Also here: exact bounds, the GHN frame, Gobbo Azimuth and Tilt
 (`ecef_offset_to_two_td`) and the Gobbo Voxels along a segment
 (`traverse_voxels_between_ecef`).
 
+The centre of a Gobbo Voxel as a place again: `voxel_center_lla`.
+
+**Small boards.** With `default-features = false` the crate is `no_std` and
+needs only an allocator; every answer is the same. ESP32, Arduino and C on
+a microcontroller: see [`../embedded`](../embedded).
+
 `cargo build --release` also produces `libgobbo.a` and `libgobbo.so` for the C
 interface in [`../c`](../c).
 
-Test: `cargo test`. Licence: Apache-2.0. Please credit "Gobbo 9D Voxel Datum
+Test: `cargo test`, and `cargo test --no-default-features` for the small-board build. Licence: Apache-2.0. Please credit "Gobbo 9D Voxel Datum
 and Gobbo STAMP Technology" ([ATTRIBUTION](../ATTRIBUTION.md)).

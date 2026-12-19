@@ -6,10 +6,10 @@ The same `stamp_id`, the same STAMP sentence, the same STAMP vector and the same
 every other Gobbo SDK, held to the shared [conformance pack](../conformance).
 
 ```sh
-go get github.com/gobbo-datum-labs/gobbo/go@v1.1.0
+go get github.com/gobbo-datum-labs/gobbo/go@v1.2.0
 ```
 
-The Go module is numbered on its own (1.x); `v1.1.0` is SDK release 3.2.0.
+The Go module is numbered on its own (1.x); `v1.2.0` is SDK release 4.0.0.
 
 ```go
 import gobbo "github.com/gobbo-datum-labs/gobbo/go"

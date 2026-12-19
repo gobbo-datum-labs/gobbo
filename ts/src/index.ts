@@ -18,3 +18,4 @@ export * from "./collection.js";
 export * from "./stamp-sentence.js";
 export * from "./estamp.js";
 export * from "./stamp-vector.js";
+export * from "./line3.js";

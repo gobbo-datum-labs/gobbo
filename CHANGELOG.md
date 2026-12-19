@@ -6,6 +6,94 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-19
+
+### Added — the exactitude line
+
+A new version line beside the existing ones (`spec/STAMP_LINE_3.md`,
+standard version 2.0). `gobbo:v1`, `stampv:2` and `stampvec:1` are unchanged
+and frozen: every existing STAMP keeps its address, its ID, its sentence and
+its vector, and every existing function gives the answer it gave before.
+
+- **Depth by strict containment at factor 1.0** (identity epoch 3). The
+  Gobbo Voxel is the deepest one that holds the stated position error on
+  every axis.
+- **Nothing is invented.** A position error that is not stated is recorded
+  as "not stated", with no default in its place. An error of zero, a
+  negative or non-finite error, a latitude or longitude out of range and a
+  time out of range are refused, never altered.
+- **The record ID `stampv:3`.** The stated error, the kind of fact and the
+  position as written are inside the ID.
+- **The fact ID `factv:1`.** Two producers who stamp the same fact get the
+  same fact ID, whatever their source name and whenever they made the record.
+- **The written address `gv1`**, one short text with two check digits, such
+  as `gv1:25:24961077860043419834183:96`.
+- **The vector.** A record of the new line has the `stampvec:1` vector
+  unchanged. "Position error not stated" is carried as it always was.
+- **One way in, the same for every kind of data.** In Python,
+  `gobbo.core.line3.make_record` makes a record from what the producer
+  states. It holds no rule for any one source.
+- **In every build:** Python (`gobbo.core.line3`), Rust (`line3`), C
+  (`gobbo_voxel_for_error`, `gobbo_stamp_id_3`, `gobbo_fact_id`,
+  `gobbo_stamp_vector_3`, `gobbo_format_address`), TypeScript
+  (`@gobbodatumlabs/gobbo/line3`), Go (`VoxelForError`, `StampID3`, `FactID`,
+  `StampVector3`), Kotlin and Swift (`Line3`), C# (`Line3`), PostgreSQL
+  (`gobbo.voxel_for_error`, `gobbo.stamp3_id`, `gobbo.fact_id`,
+  `gobbo.stamp3_vector`) and Oracle (package `GOBBO`).
+- `conformance/stamp-line-3-vectors.json`: 2,394 cases for the new line,
+  with the vector of each valid record. Every build passes all of them, and
+  3,000,000 random records, ordinary and at the edges, gave the same answer
+  in every build.
+
+### Fixed — number and time text
+
+- Rust (and C and the small-board build, which use it): a number exactly
+  halfway between two shortest digit strings is now printed with the even
+  last digit, as the frozen number rule says (`-194585816994577.12`, not
+  `.13`). About 1 random float64 in 1,700 was affected; ordinary latitudes,
+  longitudes and heights never were.
+- PostgreSQL: whole numbers of 2^53 or more are now printed with the shortest
+  digits (`80849552334773800`, not `80849552334773790`).
+- Python: the time in the STAMP sentence is computed with whole numbers and
+  can no longer print one millisecond low.
+- The numbers that showed these are added to the shared conformance pack.
+  No format changes; `stampv:2` is as it was.
+
+### Added — ESP32 and other small boards
+
+- Rust: the crate builds without the standard library
+  (`default-features = false`); it then needs only an allocator. Every
+  answer is the same; the whole conformance pack passes in that build.
+- `embedded/`: the library for ESP32 chips (Xtensa and RISC-V) and ARM
+  Cortex-M behind the same `gobbo.h`, an ESP-IDF component, an Arduino
+  library for ESP32 boards and a program that runs the conformance pack on
+  the board. On an emulated ESP32, ESP32-S3 and ESP32-C3 it passes 247 of
+  247 checks. No physical board has run it yet; `embedded/README.md` lists
+  what was and was not run, and the flash and memory it takes.
+- Rust `voxel_center_lla` and `ecef_to_lla`, C `gobbo_voxel_center_lla`: the
+  centre of a Gobbo Voxel as latitude, longitude and altitude.
+
+### Added — Gobbo inside the database
+
+- **PostgreSQL and Oracle** (`sql/`): the Gobbo Voxel from latitude,
+  longitude and altitude and back, Sphere-in-Voxel, `stamp_id`, the STAMP
+  sentence and the STAMP vector as functions you call in SQL.
+  `sql/postgresql/gobbo.sql` is plain SQL and PL/pgSQL with no extension, so
+  it installs on managed PostgreSQL; `sql/oracle/gobbo.sql` is a Java class
+  inside the database behind the PL/SQL package `GOBBO`. Both are held to
+  the shared conformance pack by `sql/test/run_conformance.py`, run on
+  PostgreSQL 13, 16 and 18 and on Oracle Database Free release 23.
+
+### Added — C# and .NET
+
+- **Gobbo for C# and .NET** (`csharp/`, NuGet package `Gobbo`): the Gobbo
+  Voxel from latitude, longitude and altitude and back, `stamp_id`, the STAMP
+  sentence, E-STAMP scoring and the STAMP vector (`StampVector.Build`),
+  written in C# with no dependencies. One package for .NET 8 and later and
+  for .NET Standard 2.0 (.NET Framework 4.6.1 and later, Mono, Unity). It
+  passes the whole conformance pack (Datum level), which makes eight
+  languages.
+
 ## [3.3.0] - 2026-12-19
 
 ### Added — find similar STAMPs

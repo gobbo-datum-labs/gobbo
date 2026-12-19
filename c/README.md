@@ -31,4 +31,14 @@ gobbo_string_free(path);
 int depth = gobbo_depth_for_precision(38.870996167380284, -77.05597707092063, 0, 5); /* 22 */
 ```
 
+Back from a Gobbo Voxel to a place:
+
+```c
+double place[3];   /* latitude, longitude in degrees, altitude in metres */
+gobbo_voxel_center_lla("48752105195416256316", 22, place);
+```
+
+**ESP32 and other small boards:** the same header over a build with no
+operating system underneath, see [`../embedded`](../embedded).
+
 Test: `make test`. Licence: Apache-2.0.

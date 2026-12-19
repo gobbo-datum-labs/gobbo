@@ -34,7 +34,7 @@ frozen ``stampv:2`` serialization in ``gobbo.core.stamp_canonical``).
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from math import isfinite
 from typing import Optional, Union
 
@@ -70,6 +70,9 @@ def possessive(assignment: str) -> str:
     return f"{s}'s"
 
 
+_EPOCH_UTC = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
 def _iso_utc_ms(dt: datetime) -> str:
     """Render like JavaScript ``Date.prototype.toISOString`` (ms + ``Z``)."""
     dt_utc = dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
@@ -86,7 +89,8 @@ def format_time_phrase(temporal: Union[str, int]) -> str:
     raw = str(temporal).strip()
     epoch_ms = temporal_ms_from_temporal(raw)
     if epoch_ms is not None:
-        return _iso_utc_ms(datetime.fromtimestamp(epoch_ms / 1000.0, tz=timezone.utc))
+        # Whole-number time maths: a float division here can land a millisecond low.
+        return _iso_utc_ms(_EPOCH_UTC + timedelta(milliseconds=epoch_ms))
     iso = raw[:-1] + "+00:00" if raw.endswith("Z") else raw
     try:
         return _iso_utc_ms(datetime.fromisoformat(iso))

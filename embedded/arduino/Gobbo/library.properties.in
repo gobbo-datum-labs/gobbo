@@ -1,0 +1,12 @@
+name=Gobbo
+version=@VERSION@
+author=Gobbo Datum Labs
+maintainer=Gobbo Datum Labs <support@gobbodatumlabs.com>
+sentence=Gobbo 9D Voxel Datum and Gobbo STAMP for ESP32 boards.
+paragraph=The Gobbo Voxel from latitude, longitude and altitude and back, stamp_id, the STAMP sentence and the STAMP vector, with the same answers as every other Gobbo SDK.
+category=Data Processing
+url=https://github.com/gobbo-datum-labs/gobbo
+architectures=esp32
+includes=gobbo.h
+precompiled=true
+ldflags=-lgobbo

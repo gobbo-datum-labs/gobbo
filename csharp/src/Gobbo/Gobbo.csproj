@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- SPDX-License-Identifier: Apache-2.0. Copyright Gobbo Datum Labs. -->
+
+  <PropertyGroup>
+    <!-- .NET Standard 2.0 is read by .NET 5 and later, .NET Core, .NET Framework 4.6.1+, Mono and Unity. -->
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>GobboDatumLabs</RootNamespace>
+    <AssemblyName>Gobbo</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+    <!-- The package never names the commit or the folder it was built from. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <PathMap>$(MSBuildProjectDirectory)=/gobbo</PathMap>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Gobbo</PackageId>
+    <Version>4.0.0</Version>
+    <Title>Gobbo</Title>
+    <Authors>Gobbo Datum Labs</Authors>
+    <Company>Gobbo Datum Labs</Company>
+    <Product>Gobbo SDK</Product>
+    <Copyright>Copyright 2026 Gobbo Datum Labs. Invented by Adam Gobbo.</Copyright>
+    <Description>Gobbo 9D Voxel Datum and Gobbo STAMP: the Gobbo Voxel from latitude, longitude and height and back, stamp_id, the STAMP sentence, E-STAMP scoring and the STAMP vector. Bit for bit the same as every other Gobbo SDK, with no dependencies. By using this package you agree to the Gobbo SDK Supplemental End User License Agreement (EULA.md in the package).</Description>
+    <PackageTags>gobbo;gobbo-voxel;stamp;e-stamp;datum;geospatial;wgs84;ecef;unity</PackageTags>
+    <PackageProjectUrl>https://github.com/gobbo-datum-labs/gobbo</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/gobbo-datum-labs/gobbo</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)../../artifacts</PackageOutputPath>
+  </PropertyGroup>
+
+  <!-- The licence, the notices and the supplemental terms travel inside the package. -->
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../../NOTICE" Pack="true" PackagePath="/" />
+    <None Include="../../../EULA.md" Pack="true" PackagePath="/" />
+    <None Include="../../../ATTRIBUTION.md" Pack="true" PackagePath="/" />
+    <None Include="../../../TRADEMARKS.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gobbo.Tests" />
+  </ItemGroup>
+
+</Project>
